@@ -288,8 +288,9 @@ When omitted, risk analysis runs internally but no file is written. See [docs/ba
 
 ## Implementation Order
 
-1. `include/Types.h` + `include/NodeInfo.h` — write the structs
-2. `include/DataParser.h` + `src/DataParser.cpp` — implement (files exist, currently empty); test with Figure 1 sample from spec
+1. DONE `include/Types.h` + `include/NodeInfo.h` — write the structs
+2. DONE `include/DataParser.h` + `src/DataParser.cpp` — implement (files exist, currently empty); test with Figure 1 sample from spec
+3. Fazer o command line interface para explorar os dados direito; 
 3. `include/Graph.h` — remove `MutablePriorityQueue` include
 4. `include/FlowSolver.h` + `src/FlowSolver.cpp` — T2.1 core
    - `extractResults`: sort assignments by submissionId; sort missingReviews by submissionId
