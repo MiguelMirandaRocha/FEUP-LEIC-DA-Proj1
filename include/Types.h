@@ -32,8 +32,8 @@ struct Parameters {
     int minReviewsPerSubmission;  // source→submission capacity; minimum reviewers per paper
     int maxReviewsPerReviewer;    // reviewer→sink capacity; maximum papers per reviewer
 
-    // Flags (1=active, 0=inactive) for which domain combinations form matching edges.
-    // T2.1 only uses primary→primary, so these are ignored there; relevant for T2.4.
+    // Parsed from the CSV but do not drive algorithm behaviour.
+    // GenerateAssignments (in ControlSettings) controls which domain combination is used.
     int primaryReviewerExpertise;
     int secondaryReviewerExpertise;
     int primarySubmissionDomain;
@@ -59,6 +59,8 @@ struct Assignment {
     int matchedDomain;  
 };
 
+// Minimum requirement for a failed assignment is a warning message.
+// MissingReview enables a more specific per-submission breakdown if desired.
 struct MissingReview {
     int submissionId;
     int domain;

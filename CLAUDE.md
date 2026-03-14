@@ -275,7 +275,8 @@ bool assignmentDone = false;
 `GenerateAssignments` values handled:
 - `0` — run FlowSolver, store results, do NOT call OutputWriter
 - `1` — primary domains only (T2.1); call OutputWriter
-- `2`, `3` — T2.4 (outline only, not implemented); report unsupported
+- `2` — primary + secondary submission domains, primary reviewer expertise only (T2.4 outline)
+- `3` — out of scope per project clarification; report unsupported
 
 **Batch mode** (`runBatchMode`): risk output file is optional.
 `./myProg -b input.csv` and `./myProg -b input.csv risk_output.csv` are both valid.
@@ -308,9 +309,9 @@ When omitted, risk analysis runs internally but no file is written. See [docs/ba
 | T1.2 | Pending | `DataParser` + `CommandLineInterface::loadInputFile` |
 | T1.3 | Pending | Doxygen on all implemented code |
 | T2.1 | Pending | `FlowSolver::solve()` — primary domains only |
-| T2.2 | Pending | `FlowSolver::computeRiskyReviewers()` — risk K=1 |
+| T2.2 | Pending | `FlowSolver::computeRiskyReviewers()` — risk K=1 only (K>1 out of scope) |
 | T2.3 | Outline only | Approach + complexity discussion, no code |
-| T2.4 | Outline only | Approach + complexity discussion, no code |
+| T2.4 | Outline only | Approach + complexity discussion, no code (GenerateAssignments=3 out of scope) |
 
 //TODO: update status column as tasks are completed
 
