@@ -1,0 +1,3 @@
+/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles/myProg.dir
+/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles/edit_cache.dir
+/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles/rebuild_cache.dir
