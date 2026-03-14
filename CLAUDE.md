@@ -32,6 +32,8 @@ Comments: Explain the 'Why', not the 'What'.
 Respect Existing Patterns in include/ directory
 Grouping by Function: Avoid Interspersed helper functions and core logic
 Minimalism: Do not add "gold plating" features. Implement exactly what the Project I Description requires.
+Utilize namespace std at the top of files, dont use std::
+Do NOT include spaces on code for in-line alignments (for example aligning breaks on a switch-case)
 
 ---
 

@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 add_executable(myProg
     main.cpp
     src/CommandLineInterface.cpp
+    src/DataParser.cpp
 )
 
 target_include_directories(myProg PRIVATE include)
