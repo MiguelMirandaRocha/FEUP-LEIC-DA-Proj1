@@ -3,9 +3,9 @@
 #include <iostream>
 #include <limits>
 
-//entry point of the interface 
+//entry point of the interface
 //-> if there are no arguments, start interactive mode
-//-> if arguments match -b input.csv risk.csv, start batch mode
+//-> if arguments match -b input.csv [risk.csv], start batch mode
 void CommandLineInterface::start(int argc, char* argv[]) {
 
     // command line interface
@@ -14,9 +14,10 @@ void CommandLineInterface::start(int argc, char* argv[]) {
         return;
     }
 
-    // a simple batch mode
-    if (argc == 4 && std::string(argv[1]) == "-b") {
-        runBatchMode(argv[2], argv[3]);
+    // batch mode: risk output file is optional
+    if (argc >= 3 && argc <= 4 && std::string(argv[1]) == "-b") {
+        std::string riskFile = (argc == 4) ? argv[3] : "";
+        runBatchMode(argv[2], riskFile);
         return;
     }
 
@@ -28,7 +29,9 @@ void CommandLineInterface::runBatchMode(const std::string& inputFile, const std:
 
     std::cout << "Running in batch mode\n";
     std::cout << "Input file: " << inputFile << std::endl;
-    std::cout << "Risk output: " << riskFile << std::endl;
+
+    if (!riskFile.empty())
+        std::cout << "Risk output: " << riskFile << std::endl;
 
     std::cout << "Processing assignment tool...\n";
 }
@@ -37,7 +40,7 @@ void CommandLineInterface::printUsage() const {
     std::cerr << "Invalid arguments.\n";
     std::cerr << "Usage:\n";
     std::cerr << "  Interactive: ./myProg\n";
-    std::cerr << "  Batch:       ./myProg -b input.csv risk.csv\n";
+    std::cerr << "  Batch:       ./myProg -b input.csv [risk_output.csv]\n";
 }
 
 void CommandLineInterface::run() {

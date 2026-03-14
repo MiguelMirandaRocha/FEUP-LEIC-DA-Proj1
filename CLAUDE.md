@@ -277,8 +277,9 @@ bool assignmentDone = false;
 - `1` — primary domains only (T2.1); call OutputWriter
 - `2`, `3` — T2.4 (outline only, not implemented); report unsupported
 
-**Batch mode** (`runBatchMode`): current implementation requires exactly 4 CLI args
-(`./myProg -b input.csv risk_output.csv`). The risk output filename is not optional.
+**Batch mode** (`runBatchMode`): risk output file is optional.
+`./myProg -b input.csv` and `./myProg -b input.csv risk_output.csv` are both valid.
+When omitted, risk analysis runs internally but no file is written. See [docs/batch-optional-risk-output.md](docs/batch-optional-risk-output.md).
 
 ---
 
