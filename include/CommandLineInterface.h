@@ -31,10 +31,17 @@ private:
 
     // --- Menu actions ---
     void loadInputFile();
-    void dataValidator() const;
+    void handleExploreData();
     void runAssignmentAlgorithm();
     void riskAnalysis();
     void exportOutputFile();
+
+    // --- Explore data submenu ---
+    void showExploreMenu() const;
+    void handleShowSubmissions() const;
+    void handleShowReviewers() const;
+    void handleShowParameters() const;
+    void handleShowAllData() const;
 };
 
 #endif
