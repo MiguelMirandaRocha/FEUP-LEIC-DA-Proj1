@@ -9,6 +9,7 @@ add_executable(myProg
     main.cpp
     src/CommandLineInterface.cpp
     src/DataParser.cpp
+    src/OutputWriter.cpp
 )
 
 target_include_directories(myProg PRIVATE include)
