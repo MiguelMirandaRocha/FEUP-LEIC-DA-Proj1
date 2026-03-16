@@ -185,11 +185,15 @@ void CommandLineInterface::handleShowReviewers() const {
 void CommandLineInterface::handleShowParameters() const {
     cout << "--- Parameters ---\n";
     cout << "  MinReviewsPerSubmission: " << params.minReviewsPerSubmission << "\n";
-    cout << "  MaxReviewsPerReviewer: " << params.maxReviewsPerReviewer   << "\n";
+    cout << "  MaxReviewsPerReviewer: " << params.maxReviewsPerReviewer << "\n";
+    cout << "  PrimaryReviewerExpertise: " << params.primaryReviewerExpertise << "\n";
+    cout << "  SecondaryReviewerExpertise: " << params.secondaryReviewerExpertise << "\n";
+    cout << "  PrimarySubmissionDomain: " << params.primarySubmissionDomain << "\n";
+    cout << "  SecondarySubmissionDomain: " << params.secondarySubmissionDomain << "\n";
     cout << "--- Control ---\n";
     cout << "  GenerateAssignments: " << control.generateAssignments << "\n";
-    cout << "  RiskAnalysis: " << control.riskAnalysis        << "\n";
-    cout << "  OutputFileName: " << control.outputFileName      << "\n";
+    cout << "  RiskAnalysis: " << control.riskAnalysis << "\n";
+    cout << "  OutputFileName: " << control.outputFileName << "\n";
 }
 
 void CommandLineInterface::handleShowAllData() const {

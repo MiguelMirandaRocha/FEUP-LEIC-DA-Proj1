@@ -41,7 +41,7 @@ Do NOT include spaces on code for in-line alignments (for example aligning break
 
 ```
 include/
-  Graph.h                      MODIFY: remove MutablePriorityQueue include
+  Graph.h                      Do not modify
   MutablePriorityQueue.h       Do not use — kept for reference only
   CommandLineInterface.h       MODIFY: add display methods for assignment/risk results
   DataParser.h                 IMPLEMENT: CSV tokenisation and section parsing (currently empty)
@@ -291,7 +291,7 @@ When omitted, risk analysis runs internally but no file is written. See [docs/ba
 1. DONE `include/Types.h` + `include/NodeInfo.h` — write the structs
 2. DONE `include/DataParser.h` + `src/DataParser.cpp` — implement (files exist, currently empty); test with Figure 1 sample from spec
 3. Fazer o command line interface para explorar os dados direito; 
-3. `include/Graph.h` — remove `MutablePriorityQueue` include
+3. DONE `include/Graph.h` — no changes needed (MutablePriorityQueue kept)
 4. `include/FlowSolver.h` + `src/FlowSolver.cpp` — T2.1 core
    - `extractResults`: sort assignments by submissionId; sort missingReviews by submissionId
    - `matchedDomain` = look up submission.primaryTopic from the subs vector
