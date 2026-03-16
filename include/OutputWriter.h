@@ -9,15 +9,14 @@ using namespace std;
 
 class OutputWriter {
 public:
-    // Successful assignment (assignments non-empty):
-    //   writes #SubmissionId,ReviewerId,Match  sorted by submissionId
-    //   writes #ReviewerId,SubmissionId,Match  sorted by reviewerId  (dual view, re-sorted)
-    //   writes #Total: N
-    // Unsuccessful (missing non-empty):
-    //   writes #SubmissionId,Domain,MissingReviews  sorted by submissionId
+    // Writes #SubmissionId,ReviewerId,Match sorted by submissionId,
+    // then #ReviewerId,SubmissionId,Match sorted by reviewerId, then #Total: N.
+    // If missing is non-empty, also appends #SubmissionId,Domain,MissingReviews.
+    // Both sections appear in the same file for partial assignments.
     static void writeAssignments(const string& filename, const vector<Assignment>& assignments, const vector<MissingReview>& missing);
 
-    // Writes #Risk Analysis: K  then sorted list of risky reviewer IDs.
+    // Appends #Risk Analysis: K then risky reviewer IDs as a single comma-separated line
+    // (or a blank line if none are risky) to the same filename as writeAssignments.
     static void writeRiskAnalysis(const string& filename, int K, const vector<int>& riskyReviewers);
 };
 

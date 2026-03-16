@@ -12,8 +12,8 @@ cmake .. && make
 # Interactive mode
 ./cmake-build-debug/myProg
 
-# Batch mode (risk output file is required)
-./cmake-build-debug/myProg -b input.csv risk_output.csv
+# Batch mode — output.csv receives ALL output (assignments + risk analysis)
+./cmake-build-debug/myProg -b input.csv output.csv
 ```
 
 CMake 3.10+, C++17. Output binary: `myProg`.
@@ -44,7 +44,7 @@ include/
   Graph.h                      Do not modify
   MutablePriorityQueue.h       Do not use — kept for reference only
   CommandLineInterface.h       MODIFY: add display methods for assignment/risk results
-  DataParser.h                 IMPLEMENT: CSV tokenisation and section parsing (currently empty)
+  DataParser.h                 DONE: CSV tokenisation and section parsing
   Types.h                      NEW: shared structs Assignment, MissingReview
   NodeInfo.h                   NEW: NodeInfo struct — T in Graph<NodeInfo>
   FlowSolver.h                 NEW: builds Graph<NodeInfo>, runs Edmonds-Karp, extracts results
@@ -52,7 +52,7 @@ include/
 
 src/
   CommandLineInterface.cpp     MODIFY: wire DataParser + FlowSolver + OutputWriter; implement stubs
-  DataParser.cpp               IMPLEMENT: (currently empty)
+  DataParser.cpp               DONE
   FlowSolver.cpp               NEW: Edmonds-Karp implementation
   OutputWriter.cpp             NEW: CSV output implementation
 
@@ -102,7 +102,7 @@ struct NodeInfo {
 ---
 
 ### `DataParser`  (`include/DataParser.h` / `src/DataParser.cpp`)
-Static utility class. Owns no state. Currently placeholder (both files are empty).
+Static utility class. Owns no state. Implementation complete.
 Called once by `CommandLineInterface::loadInputFile`.
 ```cpp
 class DataParser {
@@ -147,16 +147,27 @@ Parsing rules:
 ### `FlowSolver`  (`include/FlowSolver.h` / `src/FlowSolver.cpp`)
 Owns `Graph<NodeInfo>` and all result data. Instantiated fresh each time `runAssignmentAlgorithm` is called.
 
-Flow network (T2.1 — primary domains only):
+Flow network (T2.1 — primary domains only, GenerateAssignments=1):
 ```
 source  →  submission_i    capacity = minReviewsPerSubmission
-sub_i   →  reviewer_j      capacity = 1   (only if primaryTopic == primaryExpertise)
+sub_i   →  reviewer_j      capacity = 1   (only if submission.primaryTopic == reviewer.primaryExpertise)
 reviewer_j  →  sink         capacity = maxReviewsPerReviewer
 ```
+
+Flow network extension (GenerateAssignments=2 — primary + secondary submission domains):
+```
+source  →  submission_i    capacity = minReviewsPerSubmission
+sub_i   →  reviewer_j      capacity = 1   (if primaryTopic==primaryExpertise OR secondaryTopic==primaryExpertise)
+reviewer_j  →  sink         capacity = maxReviewsPerReviewer
+```
+Only reviewer primary expertise is used for matching (SecondaryReviewerExpertise is not used even in T2.4).
+
 Assignment is complete when `max_flow == Σ minReviewsPerSubmission over all submissions`.
 
-`matchedDomain` in `Assignment` = `submission.primaryTopic` (retrieved from the submission object
-during `extractResults`, not stored on the edge).
+`matchedDomain` in `Assignment` = whichever submission domain was used to create the edge:
+- T2.1: always `submission.primaryTopic`
+- T2.4: `submission.primaryTopic` if that matched, else `submission.secondaryTopic`
+The domain must be stored on the edge at graph-build time (not derivable later from the assignment alone).
 
 ```cpp
 class FlowSolver {
@@ -222,24 +233,32 @@ All output sections are sorted as required by the spec.
 ```cpp
 class OutputWriter {
 public:
-    // Successful assignment (assignments non-empty):
-    //   writes #SubmissionId,ReviewerId,Match  sorted by submissionId
-    //   writes #ReviewerId,SubmissionId,Match  sorted by reviewerId  (dual view, re-sorted)
-    //   writes #Total: N
-    // Unsuccessful (missing non-empty):
-    //   writes #SubmissionId,Domain,MissingReviews  sorted by submissionId
+    // Always writes #SubmissionId,ReviewerId,Match sorted by submissionId,
+    // then #ReviewerId,SubmissionId,Match sorted by reviewerId (dual view),
+    // then #Total: N (count of successful assignment pairs).
+    // If missing is non-empty, also appends #SubmissionId,Domain,MissingReviews
+    // sorted by submissionId.
+    // Both sections may appear in the same file when assignment is partial.
     static void writeAssignments(const std::string& filename,
                                  const std::vector<Assignment>& assignments,
                                  const std::vector<MissingReview>& missing);
 
-    // Writes #Risk Analysis: K  then sorted list of risky reviewer IDs.
+    // Appends #Risk Analysis: K header to filename, then the sorted risky reviewer IDs
+    // as a single comma+space-separated line (or blank line if none are risky).
     static void writeRiskAnalysis(const std::string& filename,
                                   int K,
                                   const std::vector<int>& riskyReviewers);
 };
 ```
 
-//TODO: document default output filename ("output.csv") and when it is used vs. the CLI risk output path
+**Exact output format (confirmed from SimpleDatasets):**
+- Field separator: `, ` (comma + space) in data rows.
+- `#Total: N` — N is the total number of successful assignment pairs.
+- Partial assignment: both the assignment section AND the missing section appear in the same file (see dataset1, dataset6).
+- Risk section is appended to the same `OutputFileName` output file (see dataset3, dataset5, dataset9).
+- When no reviewers are risky: `#Risk Analysis: 1` header followed by a blank line (see dataset3, dataset11).
+- When reviewers are risky: IDs listed on one line, comma+space separated (e.g. `7, 8`).
+- The optional `risk_output.csv` argument in batch mode is a separate additional file for the risk section only.
 
 ---
 
@@ -274,60 +293,84 @@ std::vector<int>           lastRiskyReviewers;
 bool assignmentDone = false;
 ```
 
-`GenerateAssignments` values handled:
+`GenerateAssignments` values handled (value 3 is out of scope — corresponds to T2.4 which is outline-only):
 - `0` — run FlowSolver, store results, do NOT call OutputWriter
-- `1` — primary domains only (T2.1); call OutputWriter
-- `2` — primary + secondary submission domains, primary reviewer expertise only (T2.4 outline)
-- `3` — out of scope per project clarification; report unsupported
+- `1` — primary submission domain only (T2.1); call OutputWriter
+- `2` — primary + secondary submission domains, primary reviewer expertise only; call OutputWriter
 
-**Batch mode** (`runBatchMode`): risk output file is optional.
-`./myProg -b input.csv` and `./myProg -b input.csv risk_output.csv` are both valid.
-When omitted, risk analysis runs internally but no file is written. See [docs/batch-optional-risk-output.md](docs/batch-optional-risk-output.md).
+**Batch mode** (`runBatchMode`): `./myProg -b input.csv output.csv`
+The CLI argument `output.csv` overrides `OutputFileName` from the CSV. All output — assignments and risk analysis — goes to that single file. If the CLI argument is omitted, fall back to `OutputFileName` (default: `"output.csv"`).
 
 ---
 
 ## Implementation Order
 
 1. DONE `include/Types.h` + `include/NodeInfo.h` — write the structs
-2. DONE `include/DataParser.h` + `src/DataParser.cpp` — implement (files exist, currently empty); test with Figure 1 sample from spec
-3. Fazer o command line interface para explorar os dados direito; 
+2. DONE `include/DataParser.h` + `src/DataParser.cpp` — implement CSV parsing; test with SimpleDatasets/input/dataset1.csv
 3. DONE `include/Graph.h` — no changes needed (MutablePriorityQueue kept)
-4. `include/FlowSolver.h` + `src/FlowSolver.cpp` — T2.1 core
+4. `include/FlowSolver.h` + `src/FlowSolver.cpp` — T2.1 core (GenerateAssignments=1)
    - `extractResults`: sort assignments by submissionId; sort missingReviews by submissionId
-   - `matchedDomain` = look up submission.primaryTopic from the subs vector
+   - `matchedDomain` = store domain on edge at build time (primaryTopic); retrieve during extractResults
    - `resetFlows`: zero flow on forward AND reverse edges
-5. `include/OutputWriter.h` + `src/OutputWriter.cpp` — write formatted CSV; dual view re-sorted by reviewerId
+   - Verify against SimpleDatasets/input/dataset2–9 and expected outputs
+5. DONE `include/OutputWriter.h` + `src/OutputWriter.cpp` — write formatted CSV; dual view re-sorted by reviewerId
 6. `CMakeLists.txt` — add `FlowSolver.cpp`, `OutputWriter.cpp` to `add_executable`
 7. Wire `CommandLineInterface` — implement stubs; respect `GenerateAssignments=0`; test batch end-to-end
-8. `FlowSolver::computeRiskyReviewers` — T2.2; sort returned IDs
-9. `CommandLineInterface` display methods — show results in interactive mode
-10. Doxygen comments + complexity notes — T1.3 last, once logic is stable
+8. `FlowSolver::computeRiskyReviewers` — T2.2; sort returned IDs; verify with dataset5, dataset9
+9. Extend `FlowSolver::buildGraph` for GenerateAssignments=2 — add secondary submission domain edges; matchedDomain = domain used for the edge; verify with dataset10–14
+10. `CommandLineInterface` display methods — show results in interactive mode
+11. Doxygen comments + complexity notes — T1.3 last, once logic is stable
 
 ---
 
 ## Implementation Scope
 
-| Task | Status | Notes |------|--------|-------|
+| Task | Status | Notes |
+|------|--------|-------|
 | T1.1 | Done | Interactive menu (`CommandLineInterface`) |
-| T1.2 | Pending | `DataParser` + `CommandLineInterface::loadInputFile` |
+| T1.2 | Done | `DataParser` + `CommandLineInterface::loadInputFile` |
 | T1.3 | Pending | Doxygen on all implemented code |
-| T2.1 | Pending | `FlowSolver::solve()` — primary domains only |
+| T2.1 | Pending | `FlowSolver::solve()` + GenerateAssignments=2 extension — primary and secondary domains |
 | T2.2 | Pending | `FlowSolver::computeRiskyReviewers()` — risk K=1 only (K>1 out of scope) |
 | T2.3 | Outline only | Approach + complexity discussion, no code |
-| T2.4 | Outline only | Approach + complexity discussion, no code (GenerateAssignments=3 out of scope) |
+| T2.4 | Outline only | GenerateAssignments=3: primary+secondary submission domains AND primary+secondary reviewer expertise — outline approach only, no code |
 
-//TODO: update status column as tasks are completed
+---
+
+## SimpleDatasets
+
+Reference inputs and expected outputs are in `SimpleDatasets/input/` and `SimpleDatasets/output/`.
+See `SimpleDatasets/README.md` for a full scenario description of each dataset.
+
+| Datasets | Scenario |
+|----------|----------|
+| 1 | Spec Figure 1 example — partial assignment (some reviews missing) |
+| 2–4 | Primary domains only (GenerateAssignments=1) — various coverage levels |
+| 3, 5, 9 | Risk analysis enabled — no risky / all risky / only reviewers 7 & 8 risky |
+| 6–7 | Partial assignment — one or multiple submissions undercovered |
+| 8 | Full coverage, exact capacity fit |
+| 10–12 | Secondary submission domain enabled (GenerateAssignments=2) |
+| 11, 13, 14 | Secondary domain + risk analysis |
+
+**Output format rules confirmed from datasets:**
+- Field separator in data rows: `, ` (comma + space).
+- Partial assignment: both the `#SubmissionId,ReviewerId,Match` section AND the `#SubmissionId,Domain,MissingReviews` section appear in the same output file (datasets 1, 6, 14).
+- `#Total: N` counts only the successfully assigned pairs, even when partial.
+- Risk section goes to the same output file as the assignment section (datasets 3, 5, 9). The order of sections within the file is immaterial (per spec).
+- `#Risk Analysis: M` header (M = the RiskAnalysis parameter value), then risky IDs comma+space separated on the next line, or a blank line if none are risky.
+- `matchedDomain` = the submission domain used for the edge: primaryTopic for GenerateAssignments=1; whichever domain (primary or secondary) matched for GenerateAssignments=2.
 
 ---
 
 ## Verification
 
 - Build: `cd cmake-build-debug && cmake .. && make`
-- Batch smoke test with Figure 1 sample: `./myProg -b sample.csv risk.csv`
-  → assignment output must match Figure 2 format (sorted, correct `#Total: N`)
-- Interactive: Load file → Explore Data → Run Assignment → show results
-- Risk test: craft a dataset where one reviewer is the sole expert for a topic
-  → that reviewer must appear in the risk output
-- `GenerateAssignments=0` test: run with value 0, confirm no output file is created but assignment still runs internally
-
-//TODO: document sample .csv test files added to the repo and their expected outputs
+- Smoke test (spec example): `./cmake-build-debug/myProg -b SimpleDatasets/input/dataset1.csv out.csv`
+  → output must match `SimpleDatasets/output/dataset1.csv`
+- Full coverage test: `./cmake-build-debug/myProg -b SimpleDatasets/input/dataset2.csv out.csv`
+  → output must match `SimpleDatasets/output/dataset2.csv` (no missing section)
+- Risk test: `./cmake-build-debug/myProg -b SimpleDatasets/input/dataset5.csv out.csv`
+  → all reviewers risky; output matches `SimpleDatasets/output/dataset5.csv`
+- Secondary domain test: `./cmake-build-debug/myProg -b SimpleDatasets/input/dataset10.csv out.csv`
+  → all matches via domain 2; output matches `SimpleDatasets/output/dataset10.csv`
+- `GenerateAssignments=0` test: edit a dataset to set value 0; confirm no output file is created but assignment still runs internally
