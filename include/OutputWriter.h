@@ -15,14 +15,10 @@ public:
     //   writes #Total: N
     // Unsuccessful (missing non-empty):
     //   writes #SubmissionId,Domain,MissingReviews  sorted by submissionId
-    static void writeAssignments(const string& filename,
-                                 const vector<Assignment>& assignments,
-                                 const vector<MissingReview>& missing);
+    static void writeAssignments(const string& filename, const vector<Assignment>& assignments, const vector<MissingReview>& missing);
 
     // Writes #Risk Analysis: K  then sorted list of risky reviewer IDs.
-    static void writeRiskAnalysis(const string& filename,
-                                  int K,
-                                  const vector<int>& riskyReviewers);
+    static void writeRiskAnalysis(const string& filename, int K, const vector<int>& riskyReviewers);
 };
 
 #endif
