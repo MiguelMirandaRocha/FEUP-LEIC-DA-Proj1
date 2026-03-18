@@ -177,6 +177,78 @@ src/CommandLineInterface.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.s
 .PHONY : src/CommandLineInterface.cpp.s
 
+src/DataParser.o: src/DataParser.cpp.o
+.PHONY : src/DataParser.o
+
+# target to build an object file
+src/DataParser.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/DataParser.cpp.o
+.PHONY : src/DataParser.cpp.o
+
+src/DataParser.i: src/DataParser.cpp.i
+.PHONY : src/DataParser.i
+
+# target to preprocess a source file
+src/DataParser.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/DataParser.cpp.i
+.PHONY : src/DataParser.cpp.i
+
+src/DataParser.s: src/DataParser.cpp.s
+.PHONY : src/DataParser.s
+
+# target to generate assembly for a file
+src/DataParser.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/DataParser.cpp.s
+.PHONY : src/DataParser.cpp.s
+
+src/FlowSolver.o: src/FlowSolver.cpp.o
+.PHONY : src/FlowSolver.o
+
+# target to build an object file
+src/FlowSolver.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/FlowSolver.cpp.o
+.PHONY : src/FlowSolver.cpp.o
+
+src/FlowSolver.i: src/FlowSolver.cpp.i
+.PHONY : src/FlowSolver.i
+
+# target to preprocess a source file
+src/FlowSolver.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/FlowSolver.cpp.i
+.PHONY : src/FlowSolver.cpp.i
+
+src/FlowSolver.s: src/FlowSolver.cpp.s
+.PHONY : src/FlowSolver.s
+
+# target to generate assembly for a file
+src/FlowSolver.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/FlowSolver.cpp.s
+.PHONY : src/FlowSolver.cpp.s
+
+src/OutputWriter.o: src/OutputWriter.cpp.o
+.PHONY : src/OutputWriter.o
+
+# target to build an object file
+src/OutputWriter.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/OutputWriter.cpp.o
+.PHONY : src/OutputWriter.cpp.o
+
+src/OutputWriter.i: src/OutputWriter.cpp.i
+.PHONY : src/OutputWriter.i
+
+# target to preprocess a source file
+src/OutputWriter.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/OutputWriter.cpp.i
+.PHONY : src/OutputWriter.cpp.i
+
+src/OutputWriter.s: src/OutputWriter.cpp.s
+.PHONY : src/OutputWriter.s
+
+# target to generate assembly for a file
+src/OutputWriter.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/src/OutputWriter.cpp.s
+.PHONY : src/OutputWriter.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -192,6 +264,15 @@ help:
 	@echo "... src/CommandLineInterface.o"
 	@echo "... src/CommandLineInterface.i"
 	@echo "... src/CommandLineInterface.s"
+	@echo "... src/DataParser.o"
+	@echo "... src/DataParser.i"
+	@echo "... src/DataParser.s"
+	@echo "... src/FlowSolver.o"
+	@echo "... src/FlowSolver.i"
+	@echo "... src/FlowSolver.s"
+	@echo "... src/OutputWriter.o"
+	@echo "... src/OutputWriter.i"
+	@echo "... src/OutputWriter.s"
 .PHONY : help
 
 

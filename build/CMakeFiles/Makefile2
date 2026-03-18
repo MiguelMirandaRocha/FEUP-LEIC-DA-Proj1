@@ -81,12 +81,12 @@ clean: CMakeFiles/myProg.dir/clean
 CMakeFiles/myProg.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/myProg.dir/build.make CMakeFiles/myProg.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=1,2,3 "Built target myProg"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=1,2,3,4,5,6 "Built target myProg"
 .PHONY : CMakeFiles/myProg.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/myProg.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start "/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" 3
+	$(CMAKE_COMMAND) -E cmake_progress_start "/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" 6
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/myProg.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start "/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" 0
 .PHONY : CMakeFiles/myProg.dir/rule

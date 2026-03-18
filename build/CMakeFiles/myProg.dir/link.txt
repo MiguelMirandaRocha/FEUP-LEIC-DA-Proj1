@@ -1,1 +1,1 @@
-/usr/bin/c++ CMakeFiles/myProg.dir/main.cpp.o CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o -o myProg 
+/usr/bin/c++ CMakeFiles/myProg.dir/main.cpp.o CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o CMakeFiles/myProg.dir/src/FlowSolver.cpp.o CMakeFiles/myProg.dir/src/DataParser.cpp.o CMakeFiles/myProg.dir/src/OutputWriter.cpp.o -o myProg 

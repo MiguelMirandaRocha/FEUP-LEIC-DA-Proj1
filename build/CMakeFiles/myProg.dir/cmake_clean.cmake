@@ -3,6 +3,12 @@ file(REMOVE_RECURSE
   "CMakeFiles/myProg.dir/main.cpp.o.d"
   "CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o"
   "CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o.d"
+  "CMakeFiles/myProg.dir/src/DataParser.cpp.o"
+  "CMakeFiles/myProg.dir/src/DataParser.cpp.o.d"
+  "CMakeFiles/myProg.dir/src/FlowSolver.cpp.o"
+  "CMakeFiles/myProg.dir/src/FlowSolver.cpp.o.d"
+  "CMakeFiles/myProg.dir/src/OutputWriter.cpp.o"
+  "CMakeFiles/myProg.dir/src/OutputWriter.cpp.o.d"
   "myProg"
   "myProg.pdb"
 )

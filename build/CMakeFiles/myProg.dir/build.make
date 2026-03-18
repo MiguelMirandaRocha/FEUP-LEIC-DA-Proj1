@@ -97,19 +97,67 @@ CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/mnt/c/Du/Universidade/3 ano/DA/src/CommandLineInterface.cpp" -o CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.s
 
+CMakeFiles/myProg.dir/src/FlowSolver.cpp.o: CMakeFiles/myProg.dir/flags.make
+CMakeFiles/myProg.dir/src/FlowSolver.cpp.o: ../src/FlowSolver.cpp
+CMakeFiles/myProg.dir/src/FlowSolver.cpp.o: CMakeFiles/myProg.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/myProg.dir/src/FlowSolver.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/myProg.dir/src/FlowSolver.cpp.o -MF CMakeFiles/myProg.dir/src/FlowSolver.cpp.o.d -o CMakeFiles/myProg.dir/src/FlowSolver.cpp.o -c "/mnt/c/Du/Universidade/3 ano/DA/src/FlowSolver.cpp"
+
+CMakeFiles/myProg.dir/src/FlowSolver.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/myProg.dir/src/FlowSolver.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/mnt/c/Du/Universidade/3 ano/DA/src/FlowSolver.cpp" > CMakeFiles/myProg.dir/src/FlowSolver.cpp.i
+
+CMakeFiles/myProg.dir/src/FlowSolver.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/myProg.dir/src/FlowSolver.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/mnt/c/Du/Universidade/3 ano/DA/src/FlowSolver.cpp" -o CMakeFiles/myProg.dir/src/FlowSolver.cpp.s
+
+CMakeFiles/myProg.dir/src/DataParser.cpp.o: CMakeFiles/myProg.dir/flags.make
+CMakeFiles/myProg.dir/src/DataParser.cpp.o: ../src/DataParser.cpp
+CMakeFiles/myProg.dir/src/DataParser.cpp.o: CMakeFiles/myProg.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/myProg.dir/src/DataParser.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/myProg.dir/src/DataParser.cpp.o -MF CMakeFiles/myProg.dir/src/DataParser.cpp.o.d -o CMakeFiles/myProg.dir/src/DataParser.cpp.o -c "/mnt/c/Du/Universidade/3 ano/DA/src/DataParser.cpp"
+
+CMakeFiles/myProg.dir/src/DataParser.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/myProg.dir/src/DataParser.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/mnt/c/Du/Universidade/3 ano/DA/src/DataParser.cpp" > CMakeFiles/myProg.dir/src/DataParser.cpp.i
+
+CMakeFiles/myProg.dir/src/DataParser.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/myProg.dir/src/DataParser.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/mnt/c/Du/Universidade/3 ano/DA/src/DataParser.cpp" -o CMakeFiles/myProg.dir/src/DataParser.cpp.s
+
+CMakeFiles/myProg.dir/src/OutputWriter.cpp.o: CMakeFiles/myProg.dir/flags.make
+CMakeFiles/myProg.dir/src/OutputWriter.cpp.o: ../src/OutputWriter.cpp
+CMakeFiles/myProg.dir/src/OutputWriter.cpp.o: CMakeFiles/myProg.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/myProg.dir/src/OutputWriter.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/myProg.dir/src/OutputWriter.cpp.o -MF CMakeFiles/myProg.dir/src/OutputWriter.cpp.o.d -o CMakeFiles/myProg.dir/src/OutputWriter.cpp.o -c "/mnt/c/Du/Universidade/3 ano/DA/src/OutputWriter.cpp"
+
+CMakeFiles/myProg.dir/src/OutputWriter.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/myProg.dir/src/OutputWriter.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/mnt/c/Du/Universidade/3 ano/DA/src/OutputWriter.cpp" > CMakeFiles/myProg.dir/src/OutputWriter.cpp.i
+
+CMakeFiles/myProg.dir/src/OutputWriter.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/myProg.dir/src/OutputWriter.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/mnt/c/Du/Universidade/3 ano/DA/src/OutputWriter.cpp" -o CMakeFiles/myProg.dir/src/OutputWriter.cpp.s
+
 # Object files for target myProg
 myProg_OBJECTS = \
 "CMakeFiles/myProg.dir/main.cpp.o" \
-"CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o"
+"CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o" \
+"CMakeFiles/myProg.dir/src/FlowSolver.cpp.o" \
+"CMakeFiles/myProg.dir/src/DataParser.cpp.o" \
+"CMakeFiles/myProg.dir/src/OutputWriter.cpp.o"
 
 # External object files for target myProg
 myProg_EXTERNAL_OBJECTS =
 
 myProg: CMakeFiles/myProg.dir/main.cpp.o
 myProg: CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o
+myProg: CMakeFiles/myProg.dir/src/FlowSolver.cpp.o
+myProg: CMakeFiles/myProg.dir/src/DataParser.cpp.o
+myProg: CMakeFiles/myProg.dir/src/OutputWriter.cpp.o
 myProg: CMakeFiles/myProg.dir/build.make
 myProg: CMakeFiles/myProg.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable myProg"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX executable myProg"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/myProg.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

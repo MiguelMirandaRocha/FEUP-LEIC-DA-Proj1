@@ -48,7 +48,6 @@ public:
     Edge<T> * addEdge(Vertex<T> *dest, double w);
     bool removeEdge(T in);
     void removeOutgoingEdges();
-
     friend class MutablePriorityQueue<Vertex>;
 protected:
     T info;                // info node
@@ -86,6 +85,7 @@ public:
     void setSelected(bool selected);
     void setReverse(Edge<T> *reverse);
     void setFlow(double flow);
+    void setWeight(double weight);
 protected:
     Vertex<T> * dest; // destination vertex
     double weight; // edge weight, can also be used for capacity
@@ -125,6 +125,7 @@ public:
     bool addEdge(const T &sourc, const T &dest, double w);
     bool removeEdge(const T &source, const T &dest);
     bool addBidirectionalEdge(const T &sourc, const T &dest, double w);
+    bool addResidualEdge(const T &sourc, const T &dest, double capacity);
 
     int getNumVertex() const;
 
@@ -144,7 +145,6 @@ protected:
     /**
     * Auxiliary function to set the "path" field to make a spanning tree.
     */
-
 };
 
 void deleteMatrix(int **m, int n);
@@ -300,6 +300,11 @@ void Vertex<T>::setPath(Edge<T> *path) {
 }
 
 template <class T>
+void Edge<T>::setWeight(double weight) {
+    this->weight = weight;
+}
+
+template <class T>
 void Vertex<T>::deleteEdge(Edge<T> *edge) {
     Vertex<T> *dest = edge->getDest();
     // Remove the corresponding edge from the incoming list
@@ -318,7 +323,7 @@ void Vertex<T>::deleteEdge(Edge<T> *edge) {
 /********************** Edge  ****************************/
 
 template <class T>
-Edge<T>::Edge(Vertex<T> *orig, Vertex<T> *dest, double w): orig(orig), dest(dest), weight(w) {}
+Edge<T>::Edge(Vertex<T> *orig, Vertex<T> *dest, double w): orig(orig), dest(dest), weight(w), flow(0) {}
 
 template <class T>
 Vertex<T> * Edge<T>::getDest() const {
@@ -474,6 +479,24 @@ bool Graph<T>::addBidirectionalEdge(const T &sourc, const T &dest, double w) {
     return true;
 }
 
+template <class T>
+bool Graph<T>::addResidualEdge(const T &sourc, const T &dest, double capacity) {
+    auto v1 = findVertex(sourc);
+    auto v2 = findVertex(dest);
+    if (v1 == nullptr || v2 == nullptr) return false;
+
+    auto e1 = v1->addEdge(v2, capacity); // forward edge
+    auto e2 = v2->addEdge(v1, 0);        // reverse residual edge
+
+    e1->setReverse(e2);
+    e2->setReverse(e1);
+
+    e1->setFlow(0);
+    e2->setFlow(0);
+
+    return true;
+}
+
 inline void deleteMatrix(int **m, int n) {
     if (m != nullptr) {
         for (int i = 0; i < n; i++)
@@ -496,6 +519,15 @@ template <class T>
 Graph<T>::~Graph() {
     deleteMatrix(distMatrix, vertexSet.size());
     deleteMatrix(pathMatrix, vertexSet.size());
-}
 
+    for (auto v : vertexSet) {
+        v->removeOutgoingEdges();
+    }
+
+    for (auto v : vertexSet) {
+        delete v;
+    }
+
+    vertexSet.clear();
+}
 #endif /* DA_TP_CLASSES_GRAPH */
