@@ -49,7 +49,7 @@ void CommandLineInterface::run() {
 
         switch (option) {
             case 1: loadInputFile(); break;
-            case 2: dataValidator(); break;
+            case 2: handleExploreData(); break;
             case 3: runAssignmentAlgorithm(); break;
             case 4: riskAnalysis(); break;
             case 5: exportOutputFile(); break;
@@ -67,7 +67,7 @@ void CommandLineInterface::showMenu() const {
     cout << "   Scientific Conference Assignment Tool\n";
     cout << "========================================\n";
     cout << "1. Load input CSV file\n";
-    cout << "2. Validate data\n";
+    cout << "2. Explore data\n";
     cout << "3. Generate assignments\n";
     cout << "4. Run risk analysis\n";
     cout << "5. Export output\n";
@@ -127,12 +127,40 @@ void CommandLineInterface::loadInputFile() {
          << reviewers.size() << " reviewer(s)\n";
 }
 
-void CommandLineInterface::dataValidator() const {
+void CommandLineInterface::showExploreMenu() const {
+    cout << "--- Explore Data ---\n";
+    cout << "1. View Submissions\n";
+    cout << "2. View Reviewers\n";
+    cout << "3. View Parameters & Control Settings\n";
+    cout << "4. Print all data\n";
+    cout << "0. Back\n";
+    cout << "Option: ";
+}
+
+void CommandLineInterface::handleExploreData() {
     if (!dataLoaded) {
         cout << "No data loaded. Use option 1 first.\n";
         return;
     }
 
+    int option = -1;
+    do {
+        showExploreMenu();
+        option = getOption();
+
+        switch (option) {
+            case 1: handleShowSubmissions(); waitForEnter(); break;
+            case 2: handleShowReviewers();   waitForEnter(); break;
+            case 3: handleShowParameters();  waitForEnter(); break;
+            case 4: handleShowAllData();     waitForEnter(); break;
+            case 0: break;
+            default: cout << "Invalid option.\n";
+        }
+
+    } while (option != 0);
+}
+
+void CommandLineInterface::handleShowSubmissions() const {
     cout << "--- Submissions (" << submissions.size() << ") ---\n";
     for (const Submission& s : submissions) {
         cout << "  [" << s.id << "] \"" << s.title << "\""
@@ -141,7 +169,9 @@ void CommandLineInterface::dataValidator() const {
             cout << "  secondary=" << s.secondaryTopic;
         cout << "\n";
     }
+}
 
+void CommandLineInterface::handleShowReviewers() const {
     cout << "--- Reviewers (" << reviewers.size() << ") ---\n";
     for (const Reviewer& r : reviewers) {
         cout << "  [" << r.id << "] " << r.name
@@ -150,14 +180,26 @@ void CommandLineInterface::dataValidator() const {
             cout << "  secondary=" << r.secondaryExpertise;
         cout << "\n";
     }
+}
 
+void CommandLineInterface::handleShowParameters() const {
     cout << "--- Parameters ---\n";
     cout << "  MinReviewsPerSubmission: " << params.minReviewsPerSubmission << "\n";
-    cout << "  MaxReviewsPerReviewer: " << params.maxReviewsPerReviewer   << "\n";
+    cout << "  MaxReviewsPerReviewer: " << params.maxReviewsPerReviewer << "\n";
+    cout << "  PrimaryReviewerExpertise: " << params.primaryReviewerExpertise << "\n";
+    cout << "  SecondaryReviewerExpertise: " << params.secondaryReviewerExpertise << "\n";
+    cout << "  PrimarySubmissionDomain: " << params.primarySubmissionDomain << "\n";
+    cout << "  SecondarySubmissionDomain: " << params.secondarySubmissionDomain << "\n";
     cout << "--- Control ---\n";
     cout << "  GenerateAssignments: " << control.generateAssignments << "\n";
-    cout << "  RiskAnalysis: " << control.riskAnalysis        << "\n";
-    cout << "  OutputFileName: " << control.outputFileName      << "\n";
+    cout << "  RiskAnalysis: " << control.riskAnalysis << "\n";
+    cout << "  OutputFileName: " << control.outputFileName << "\n";
+}
+
+void CommandLineInterface::handleShowAllData() const {
+    handleShowSubmissions();
+    handleShowReviewers();
+    handleShowParameters();
 }
 
 void CommandLineInterface::runAssignmentAlgorithm() {
