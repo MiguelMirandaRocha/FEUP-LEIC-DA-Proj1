@@ -5,7 +5,7 @@
 
 /**
  * @defgroup DataModel Data Model
- * @brief Shared structs used across DataParser, FlowSolver, and OutputWriter.
+ * @brief Shared structs used across DataParser, FlowSolReviewerAssignmentSolverver, and OutputWriter.
  */
 
 /** @ingroup DataModel
@@ -56,7 +56,7 @@ struct ControlSettings {
 };
 
 /** @ingroup DataModel
- * @brief A single successful reviewer-submission assignment produced by FlowSolver.
+ * @brief A single successful reviewer-submission assignment produced by ReviewerAssignmentSolver.
  */
 struct Assignment {
     int submissionId;  /// ID of the @ref Submission

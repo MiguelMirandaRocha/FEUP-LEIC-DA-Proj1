@@ -1,5 +1,5 @@
 Eduarda 
-    - Implementação de algoritmo 2.1 -> `include/FlowSolver.h` + `src/FlowSolver.cpp` 
+    - Implementação de algoritmo 2.1 -> `include/ReviewerAssignmentSolver.h` + `src/ReviewerAssignmentSolver.cpp` 
     -
     - Apresentação de slides
 Miguel 

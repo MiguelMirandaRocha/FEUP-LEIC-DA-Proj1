@@ -97,19 +97,19 @@ CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/mnt/c/Du/Universidade/3 ano/DA/src/CommandLineInterface.cpp" -o CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.s
 
-CMakeFiles/myProg.dir/src/FlowSolver.cpp.o: CMakeFiles/myProg.dir/flags.make
-CMakeFiles/myProg.dir/src/FlowSolver.cpp.o: ../src/FlowSolver.cpp
-CMakeFiles/myProg.dir/src/FlowSolver.cpp.o: CMakeFiles/myProg.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/myProg.dir/src/FlowSolver.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/myProg.dir/src/FlowSolver.cpp.o -MF CMakeFiles/myProg.dir/src/FlowSolver.cpp.o.d -o CMakeFiles/myProg.dir/src/FlowSolver.cpp.o -c "/mnt/c/Du/Universidade/3 ano/DA/src/FlowSolver.cpp"
+CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o: CMakeFiles/myProg.dir/flags.make
+CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o: ../src/ReviewerAssignmentSolver.cpp
+CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o: CMakeFiles/myProg.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir="/mnt/c/Du/Universidade/3 ano/DA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o -MF CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o.d -o CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o -c "/mnt/c/Du/Universidade/3 ano/DA/src/ReviewerAssignmentSolver.cpp"
 
-CMakeFiles/myProg.dir/src/FlowSolver.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/myProg.dir/src/FlowSolver.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/mnt/c/Du/Universidade/3 ano/DA/src/FlowSolver.cpp" > CMakeFiles/myProg.dir/src/FlowSolver.cpp.i
+CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/mnt/c/Du/Universidade/3 ano/DA/src/ReviewerAssignmentSolver.cpp" > CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.i
 
-CMakeFiles/myProg.dir/src/FlowSolver.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/myProg.dir/src/FlowSolver.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/mnt/c/Du/Universidade/3 ano/DA/src/FlowSolver.cpp" -o CMakeFiles/myProg.dir/src/FlowSolver.cpp.s
+CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/mnt/c/Du/Universidade/3 ano/DA/src/ReviewerAssignmentSolver.cpp" -o CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.s
 
 CMakeFiles/myProg.dir/src/DataParser.cpp.o: CMakeFiles/myProg.dir/flags.make
 CMakeFiles/myProg.dir/src/DataParser.cpp.o: ../src/DataParser.cpp
@@ -143,7 +143,7 @@ CMakeFiles/myProg.dir/src/OutputWriter.cpp.s: cmake_force
 myProg_OBJECTS = \
 "CMakeFiles/myProg.dir/main.cpp.o" \
 "CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o" \
-"CMakeFiles/myProg.dir/src/FlowSolver.cpp.o" \
+"CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o" \
 "CMakeFiles/myProg.dir/src/DataParser.cpp.o" \
 "CMakeFiles/myProg.dir/src/OutputWriter.cpp.o"
 
@@ -152,7 +152,7 @@ myProg_EXTERNAL_OBJECTS =
 
 myProg: CMakeFiles/myProg.dir/main.cpp.o
 myProg: CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o
-myProg: CMakeFiles/myProg.dir/src/FlowSolver.cpp.o
+myProg: CMakeFiles/myProg.dir/src/ReviewerAssignmentSolver.cpp.o
 myProg: CMakeFiles/myProg.dir/src/DataParser.cpp.o
 myProg: CMakeFiles/myProg.dir/src/OutputWriter.cpp.o
 myProg: CMakeFiles/myProg.dir/build.make

@@ -1,6 +1,6 @@
 #include "CommandLineInterface.h"
 #include "DataParser.h"
-#include "FlowSolver.h"
+#include "ReviewerAssignmentSolver.h"
 #include "OutputWriter.h"
 
 #include <iostream>
@@ -50,7 +50,7 @@ void CommandLineInterface::runBatchMode(const string& inputFile, const string& o
         return;
     }
 
-    FlowSolver solver(submissions, reviewers, params);
+    ReviewerAssignmentSolver solver(submissions, reviewers, params);
     solver.solve();
 
     lastAssignments = solver.getAssignments();
@@ -247,7 +247,7 @@ void CommandLineInterface::runAssignmentAlgorithm() {
         return;
     }
 
-    FlowSolver solver(submissions, reviewers, params);
+    ReviewerAssignmentSolver solver(submissions, reviewers, params);
     bool feasible = solver.solve();
 
     lastAssignments = solver.getAssignments();

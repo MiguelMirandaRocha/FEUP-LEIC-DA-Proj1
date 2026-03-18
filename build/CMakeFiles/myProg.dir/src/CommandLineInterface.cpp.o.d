@@ -171,22 +171,12 @@ CMakeFiles/myProg.dir/src/CommandLineInterface.cpp.o: \
  /usr/include/c++/11/bits/node_handle.h \
  /usr/include/c++/11/bits/unordered_set.h \
  /usr/include/c++/11/bits/erase_if.h \
- /mnt/c/Du/Universidade/3\ ano/DA/include/FlowSolver.h \
+ /mnt/c/Du/Universidade/3\ ano/DA/include/ReviewerAssignmentSolver.h \
  /mnt/c/Du/Universidade/3\ ano/DA/include/NodeInfo.h \
- /mnt/c/Du/Universidade/3\ ano/DA/include/../include/Graph.h \
- /usr/include/c++/11/iostream /usr/include/c++/11/queue \
- /usr/include/c++/11/deque /usr/include/c++/11/bits/stl_deque.h \
- /usr/include/c++/11/bits/deque.tcc /usr/include/c++/11/bits/stl_heap.h \
- /usr/include/c++/11/bits/stl_queue.h /usr/include/c++/11/limits \
- /usr/include/c++/11/algorithm /usr/include/c++/11/bits/stl_algo.h \
- /usr/include/c++/11/bits/algorithmfwd.h \
- /usr/include/c++/11/bits/stl_tempbuf.h \
- /usr/include/c++/11/bits/uniform_int_dist.h \
- /usr/include/c++/11/pstl/glue_algorithm_defs.h \
- /usr/include/c++/11/functional /usr/include/c++/11/bits/refwrap.h \
- /usr/include/c++/11/bits/std_function.h \
- /usr/include/c++/11/unordered_map \
- /usr/include/c++/11/bits/unordered_map.h \
- /usr/include/c++/11/pstl/execution_defs.h \
- /mnt/c/Du/Universidade/3\ ano/DA/include/../include/MutablePriorityQueue.h \
- /mnt/c/Du/Universidade/3\ ano/DA/include/OutputWriter.h
+ /mnt/c/Du/Universidade/3\ ano/DA/include/Graph.h \
+ /usr/include/c++/11/limits \
+ /mnt/c/Du/Universidade/3\ ano/DA/include/Vertex.h \
+ /mnt/c/Du/Universidade/3\ ano/DA/include/Edge.h \
+ /mnt/c/Du/Universidade/3\ ano/DA/include/MutablePriorityQueue.h \
+ /mnt/c/Du/Universidade/3\ ano/DA/include/OutputWriter.h \
+ /usr/include/c++/11/iostream
