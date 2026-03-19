@@ -20,8 +20,13 @@ struct NodeInfo {
     Type type; ///< Role of this vertex.
     int  id;   ///< Original submission or reviewer ID from the CSV; 0 for SOURCE and SINK.
 
-    /// @brief Two NodeInfo values are equal when they represent the same network vertex.
-    bool operator==(const NodeInfo& o) const { return type == o.type && id == o.id; }
+    bool operator==(const NodeInfo& o) const {
+        return type == o.type && id == o.id;
+    }
+
+    bool operator!=(const NodeInfo& o) const {
+        return !(*this == o);
+    }
 };
 
 #endif

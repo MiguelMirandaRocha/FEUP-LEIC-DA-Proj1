@@ -1,5 +1,7 @@
 #include "CommandLineInterface.h"
 #include "DataParser.h"
+#include "ReviewerAssignmentSolver.h"
+#include "OutputWriter.h"
 
 #include <iostream>
 #include <limits>
@@ -14,31 +16,60 @@ void CommandLineInterface::start(int argc, char* argv[]) {
         return;
     }
 
-    // batch mode: risk output file is optional
-    if (argc >= 3 && argc <= 4 && string(argv[1]) == "-b") {
-        string riskFile = (argc == 4) ? argv[3] : "";
-        runBatchMode(argv[2], riskFile);
+    if (argc == 4 && string(argv[1]) == "-b") {
+        runBatchMode(argv[2], argv[3]);
         return;
     }
 
     printUsage();
 }
 
-void CommandLineInterface::runBatchMode(const string& inputFile, const string& riskFile) {
-    
-    cout << "Running in batch mode\n";
-    cout << "Input file: " << inputFile << endl;
-    if (!riskFile.empty())
-        cout << "Risk output: " << riskFile << endl;
+void CommandLineInterface::runBatchMode(const string& inputFile, const string& outputFile) {
+    submissions.clear();
+    reviewers.clear();
+    lastAssignments.clear();
+    lastMissingReviews.clear();
+    assignmentRun = false;
+    dataLoaded = false;
 
-    cout << "Processing assignment tool...\n";
+    vector<string> errors;
+    bool ok = DataParser::parse(inputFile, submissions, reviewers, params, control, errors);
+
+    for (const string& err : errors)
+        cerr << "[error] " << err << "\n";
+
+    if (!ok) {
+        cerr << "Failed to load input file: " << inputFile << "\n";
+        return;
+    }
+
+    dataLoaded = true;
+
+    if (control.generateAssignments != 0 && control.generateAssignments != 1) {
+        cerr << "Task 2.1 currently supports only GenerateAssignments = 0 or 1.\n";
+        return;
+    }
+
+    ReviewerAssignmentSolver solver(submissions, reviewers, params);
+    solver.solve();
+
+    lastAssignments = solver.getAssignments();
+    lastMissingReviews = solver.getMissingReviews();
+    assignmentRun = true;
+
+    try {
+        OutputWriter::writeAssignments(outputFile, lastAssignments, lastMissingReviews);
+        cout << "Batch mode completed. Output written to " << outputFile << "\n";
+    } catch (const exception& e) {
+        cerr << e.what() << "\n";
+    }
 }
 
 void CommandLineInterface::printUsage() const {
     cerr << "Invalid arguments.\n";
     cerr << "Usage:\n";
     cerr << "  Interactive: ./myProg\n";
-    cerr << "  Batch:       ./myProg -b input.csv [risk_output.csv]\n";
+    cerr << "  Batch:       ./myProg -b input.csv output.csv\n";
 }
 void CommandLineInterface::run() {
     int option = -1;
@@ -107,6 +138,9 @@ void CommandLineInterface::loadInputFile() {
     // reset any previously loaded data before attempting a new load
     submissions.clear();
     reviewers.clear();
+    lastAssignments.clear();
+    lastMissingReviews.clear();
+    assignmentRun = false;
     dataLoaded = false;
 
     vector<string> errors;
@@ -207,7 +241,39 @@ void CommandLineInterface::runAssignmentAlgorithm() {
         cout << "No data loaded. Use option 1 first.\n";
         return;
     }
-    cout << "Not yet implemented.\n";
+
+    if (control.generateAssignments != 0 && control.generateAssignments != 1) {
+        cout << "Task 2.1 currently supports only GenerateAssignments = 0 or 1.\n";
+        return;
+    }
+
+    ReviewerAssignmentSolver solver(submissions, reviewers, params);
+    bool feasible = solver.solve();
+
+    lastAssignments = solver.getAssignments();
+    lastMissingReviews = solver.getMissingReviews();
+    assignmentRun = true;
+
+    cout << "Assignment algorithm executed.\n";
+    cout << "Assignments found: " << lastAssignments.size() << "\n";
+
+    if (feasible) {
+        cout << "A full assignment is possible.\n";
+    } else {
+        cout << "A full assignment is NOT possible.\n";
+        cout << "Missing review entries: " << lastMissingReviews.size() << "\n";
+    }
+
+    if (control.generateAssignments != 0) {
+        try {
+            OutputWriter::writeAssignments(control.outputFileName,
+                                           lastAssignments,
+                                           lastMissingReviews);
+            cout << "Output written to " << control.outputFileName << "\n";
+        } catch (const exception& e) {
+            cerr << e.what() << "\n";
+        }
+    }
 }
 
 void CommandLineInterface::riskAnalysis() {
@@ -223,5 +289,25 @@ void CommandLineInterface::exportOutputFile() {
         cout << "No data loaded. Use option 1 first.\n";
         return;
     }
-    cout << "Not yet implemented.\n";
+
+    if (!assignmentRun) {
+        cout << "Run the assignment algorithm first.\n";
+        return;
+    }
+
+    cout << "Enter output filename: ";
+    string filename;
+    getline(cin, filename);
+
+    if (filename.empty()) {
+        cerr << "Error: filename cannot be empty.\n";
+        return;
+    }
+
+    try {
+        OutputWriter::writeAssignments(filename, lastAssignments, lastMissingReviews);
+        cout << "Output written to " << filename << "\n";
+    } catch (const exception& e) {
+        cerr << e.what() << "\n";
+    }
 }

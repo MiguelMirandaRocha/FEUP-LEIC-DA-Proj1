@@ -78,7 +78,7 @@ Use module groups so the HTML output is organised by concern, not just by file:
 ```cpp
 // In Types.h — define the group once:
 /** @defgroup DataModel Data Model
- *  Shared structs used across DataParser, FlowSolver, and OutputWriter.
+ *  Shared structs used across DataParser, ReviewerAssignmentSolver, and OutputWriter.
  */
 
 // In every file that belongs to the group:
@@ -111,17 +111,17 @@ include/
   DataParser.h                 DONE: CSV tokenisation and section parsing
   Types.h                      NEW: shared structs Assignment, MissingReview
   NodeInfo.h                   NEW: NodeInfo struct — T in Graph<NodeInfo>
-  FlowSolver.h                 NEW: builds Graph<NodeInfo>, runs Edmonds-Karp, extracts results
+  ReviewerAssignmentSolver.h                 NEW: builds Graph<NodeInfo>, runs Edmonds-Karp, extracts results
   OutputWriter.h               NEW: writes assignment and risk CSV output
 
 src/
-  CommandLineInterface.cpp     MODIFY: wire DataParser + FlowSolver + OutputWriter; implement stubs
+  CommandLineInterface.cpp     MODIFY: wire DataParser + ReviewerAssignmentSolver + OutputWriter; implement stubs
   DataParser.cpp               DONE
-  FlowSolver.cpp               NEW: Edmonds-Karp implementation
+  ReviewerAssignmentSolver.cpp               NEW: Edmonds-Karp implementation
   OutputWriter.cpp             NEW: CSV output implementation
 
 main.cpp                       MINOR: already handles -b dispatch via CommandLineInterface::start
-CMakeLists.txt                 MODIFY: add FlowSolver.cpp, OutputWriter.cpp to add_executable
+CMakeLists.txt                 MODIFY: add ReviewerAssignmentSolver.cpp, OutputWriter.cpp to add_executable
 ```
 
 **Note:** `CommandLineInterface` serves as the combined UI (menu) and data orchestrator. It owns
@@ -133,7 +133,7 @@ planning documents.
 ## Class Responsibilities & Signatures
 
 ### `Types.h`  (`include/Types.h`)
-Shared result structs included by `FlowSolver`, `OutputWriter`, and `CommandLineInterface`.
+Shared result structs included by `ReviewerAssignmentSolver`, `OutputWriter`, and `CommandLineInterface`.
 No .cpp needed.
 ```cpp
 struct Assignment {
@@ -228,7 +228,7 @@ Parsing rules:
 
 ---
 
-### `FlowSolver`  (`include/FlowSolver.h` / `src/FlowSolver.cpp`)
+### `ReviewerAssignmentSolver`  (`include/ReviewerAssignmentSolver.h` / `src/ReviewerAssignmentSolver.cpp`)
 Owns `Graph<NodeInfo>` and all result data. Instantiated fresh each time `runAssignmentAlgorithm` is called.
 
 Flow network (T2.1 — primary domains only, GenerateAssignments=1):
@@ -254,7 +254,7 @@ Assignment is complete when `max_flow == Σ minReviewsPerSubmission over all sub
 The domain must be stored on the edge at graph-build time (not derivable later from the assignment alone).
 
 ```cpp
-class FlowSolver {
+class ReviewerAssignmentSolver {
 public:
     /**
      * @brief Constructs a solver for the given conference data.
@@ -262,7 +262,7 @@ public:
      * @param revs    Available reviewers.
      * @param params  Capacity parameters (min reviews per submission, max per reviewer).
      */
-    FlowSolver(const std::vector<Submission>& subs,
+    ReviewerAssignmentSolver(const std::vector<Submission>& subs,
                const std::vector<Reviewer>& revs,
                const Parameters& params);
 
@@ -414,9 +414,9 @@ Owns all domain data and results. Existing stubs must be wired to real implement
 Current stub methods to implement:
 - `loadInputFile()` — call `DataParser::parse`; display errors from result
 - `dataValidator()` — validate loaded data or report not loaded
-- `runAssignmentAlgorithm()` — create `FlowSolver`, call `solve()`, store results;
+- `runAssignmentAlgorithm()` — create `ReviewerAssignmentSolver`, call `solve()`, store results;
   call `OutputWriter` only if `GenerateAssignments != 0`
-- `riskAnalysis()` — call `FlowSolver::computeRiskyReviewers()`, write via `OutputWriter`
+- `riskAnalysis()` — call `ReviewerAssignmentSolver::computeRiskyReviewers()`, write via `OutputWriter`
 - `exportOutputFile()` — write assignment results to a user-specified file
 - `runBatchMode()` — chain load → assign → risk → write
 
@@ -439,7 +439,7 @@ bool assignmentDone = false;
 ```
 
 `GenerateAssignments` values handled (value 3 is out of scope — corresponds to T2.4 which is outline-only):
-- `0` — run FlowSolver, store results, do NOT call OutputWriter
+- `0` — run ReviewerAssignmentSolver, store results, do NOT call OutputWriter
 - `1` — primary submission domain only (T2.1); call OutputWriter
 - `2` — primary + secondary submission domains, primary reviewer expertise only; call OutputWriter
 
@@ -453,16 +453,16 @@ The CLI argument `output.csv` overrides `OutputFileName` from the CSV. All outpu
 1. DONE `include/Types.h` + `include/NodeInfo.h` — write the structs
 2. DONE `include/DataParser.h` + `src/DataParser.cpp` — implement CSV parsing; test with SimpleDatasets/input/dataset1.csv
 3. DONE `include/Graph.h` — no changes needed (MutablePriorityQueue kept)
-4. `include/FlowSolver.h` + `src/FlowSolver.cpp` — T2.1 core (GenerateAssignments=1)
+4. `include/ReviewerAssignmentSolver.h` + `src/ReviewerAssignmentSolver.cpp` — T2.1 core (GenerateAssignments=1)
    - `extractResults`: sort assignments by submissionId; sort missingReviews by submissionId
    - `matchedDomain` = store domain on edge at build time (primaryTopic); retrieve during extractResults
    - `resetFlows`: zero flow on forward AND reverse edges
    - Verify against SimpleDatasets/input/dataset2–9 and expected outputs
 5. DONE `include/OutputWriter.h` + `src/OutputWriter.cpp` — write formatted CSV; dual view re-sorted by reviewerId
-6. `CMakeLists.txt` — add `FlowSolver.cpp`, `OutputWriter.cpp` to `add_executable`
+6. `CMakeLists.txt` — add `ReviewerAssignmentSolver.cpp`, `OutputWriter.cpp` to `add_executable`
 7. Wire `CommandLineInterface` — implement stubs; respect `GenerateAssignments=0`; test batch end-to-end
-8. `FlowSolver::computeRiskyReviewers` — T2.2; sort returned IDs; verify with dataset5, dataset9
-9. Extend `FlowSolver::buildGraph` for GenerateAssignments=2 — add secondary submission domain edges; matchedDomain = domain used for the edge; verify with dataset10–14
+8. `ReviewerAssignmentSolver::computeRiskyReviewers` — T2.2; sort returned IDs; verify with dataset5, dataset9
+9. Extend `ReviewerAssignmentSolver::buildGraph` for GenerateAssignments=2 — add secondary submission domain edges; matchedDomain = domain used for the edge; verify with dataset10–14
 10. `CommandLineInterface` display methods — show results in interactive mode
 11. Doxygen comments + complexity notes — T1.3 last, once logic is stable
 
@@ -475,8 +475,8 @@ The CLI argument `output.csv` overrides `OutputFileName` from the CSV. All outpu
 | T1.1 | Done | Interactive menu (`CommandLineInterface`) |
 | T1.2 | Done | `DataParser` + `CommandLineInterface::loadInputFile` |
 | T1.3 | Pending | Doxygen on all implemented code |
-| T2.1 | Pending | `FlowSolver::solve()` + GenerateAssignments=2 extension — primary and secondary domains |
-| T2.2 | Pending | `FlowSolver::computeRiskyReviewers()` — risk K=1 only (K>1 out of scope) |
+| T2.1 | Pending | `ReviewerAssignmentSolver::solve()` + GenerateAssignments=2 extension — primary and secondary domains |
+| T2.2 | Pending | `ReviewerAssignmentSolver::computeRiskyReviewers()` — risk K=1 only (K>1 out of scope) |
 | T2.3 | Outline only | Approach + complexity discussion, no code |
 | T2.4 | Outline only | GenerateAssignments=3: primary+secondary submission domains AND primary+secondary reviewer expertise — outline approach only, no code |
 

@@ -17,7 +17,7 @@ using namespace std;
  * @brief Handles both the interactive menu and batch-mode execution.
  *
  * Owns all domain data (submissions, reviewers, parameters) and algorithm results.
- * Acts as the single orchestrator: it calls DataParser, FlowSolver, and OutputWriter
+ * Acts as the single orchestrator: it calls DataParser, ReviewerAssignmentSolver, and OutputWriter
  * in the correct sequence and presents results to the user.
  */
 class CommandLineInterface {
@@ -45,7 +45,10 @@ private:
     Parameters         params;
     ControlSettings    control;
     bool               dataLoaded = false; ///< Guards menu actions that require loaded data.
-
+    
+    vector<Assignment>   lastAssignments;
+    vector<MissingReview> lastMissingReviews;
+    bool assignmentRun = false;
     // --- Batch / startup ---
 
     /**
@@ -82,7 +85,7 @@ private:
     void handleExploreData();
 
     /**
-     * @brief Creates a FlowSolver, runs solve(), stores results, and writes output if required.
+     * @brief Creates a ReviewerAssignmentSolver, runs solve(), stores results, and writes output if required.
      *
      * Respects GenerateAssignments: value 0 runs the solver but skips OutputWriter.
      * @note dataLoaded must be true before calling.
@@ -90,7 +93,7 @@ private:
     void runAssignmentAlgorithm();
 
     /**
-     * @brief Calls FlowSolver::computeRiskyReviewers() and appends results via OutputWriter.
+     * @brief Calls ReviewerAssignmentSolver::computeRiskyReviewers() and appends results via OutputWriter.
      * @note The assignment algorithm must have been run first.
      */
     void riskAnalysis();
