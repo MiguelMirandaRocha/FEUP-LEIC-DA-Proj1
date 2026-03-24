@@ -44,4 +44,3 @@
 .idea/
 cmake-build-*/
 docs/html/
-build/*.code-workspace

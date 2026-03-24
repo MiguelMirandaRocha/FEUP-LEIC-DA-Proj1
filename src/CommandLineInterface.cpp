@@ -7,9 +7,16 @@
 #include <limits>
 
 using namespace std;
-// entry point of the interface
-// -> if there are no arguments, start interactive mode
-// -> if arguments match -b input.csv [risk.csv], start batch mode
+
+/**
+ * @brief Starts the program in either interactive or batch mode.
+ *
+ * If the program is run without arguments, it opens the normal menu.
+ * If it is run with "-b input.csv output.csv", it runs in batch mode.
+ *
+ * @param argc Number of command line arguments.
+ * @param argv Array of command line arguments.
+ */
 void CommandLineInterface::start(int argc, char* argv[]) {
     if (argc == 1) {
         run();
@@ -24,12 +31,27 @@ void CommandLineInterface::start(int argc, char* argv[]) {
     printUsage();
 }
 
+/**
+ * @brief Runs the program in batch mode.
+ *
+ * This mode:
+ * - loads the input file
+ * - runs the assignment algorithm
+ * - writes the output directly to the chosen file
+ *
+ * It is useful for testing without using the interactive menu.
+ *
+ * @param inputFile Path to the input CSV file.
+ * @param outputFile Path to the output CSV file.
+ */
 void CommandLineInterface::runBatchMode(const string& inputFile, const string& outputFile) {
     submissions.clear();
     reviewers.clear();
     lastAssignments.clear();
     lastMissingReviews.clear();
+    lastRiskyReviewers.clear();
     assignmentRun = false;
+    riskAnalysisRun = false;
     dataLoaded = false;
 
     vector<string> errors;
@@ -45,32 +67,55 @@ void CommandLineInterface::runBatchMode(const string& inputFile, const string& o
 
     dataLoaded = true;
 
-    if (control.generateAssignments != 0 && control.generateAssignments != 1) {
-        cerr << "Task 2.1 currently supports only GenerateAssignments = 0 or 1.\n";
-        return;
-    }
-
-    ReviewerAssignmentSolver solver(submissions, reviewers, params);
-    solver.solve();
+    ReviewerAssignmentSolver solver(submissions, reviewers, params, control);
+    bool feasible = solver.solve();
 
     lastAssignments = solver.getAssignments();
     lastMissingReviews = solver.getMissingReviews();
     assignmentRun = true;
 
+    if (!feasible)
+        cerr << "[warning] Full assignment not possible. Some submissions lack enough qualified reviewers.\n";
+
     try {
         OutputWriter::writeAssignments(outputFile, lastAssignments, lastMissingReviews);
-        cout << "Batch mode completed. Output written to " << outputFile << "\n";
     } catch (const exception& e) {
         cerr << e.what() << "\n";
     }
+
+    if (control.riskAnalysis != 0) {
+        ReviewerAssignmentSolver riskSolver(submissions, reviewers, params, control);
+        riskSolver.solve();
+        lastRiskyReviewers = riskSolver.computeRiskyReviewers();
+        riskAnalysisRun = true;
+
+        try {
+            OutputWriter::writeRiskAnalysis(outputFile, control.riskAnalysis, lastRiskyReviewers);
+        } catch (const exception& e) {
+            cerr << e.what() << "\n";
+        }
+    }
+
+    cout << "Batch mode completed. Output written to " << outputFile << "\n";
 }
 
+/**
+ * @brief Prints the correct usage of the program.
+ *
+ * This is shown when the command line arguments are invalid.
+ */
 void CommandLineInterface::printUsage() const {
     cerr << "Invalid arguments.\n";
     cerr << "Usage:\n";
     cerr << "  Interactive: ./myProg\n";
     cerr << "  Batch:       ./myProg -b input.csv output.csv\n";
 }
+
+/**
+ * @brief Runs the interactive menu loop.
+ *
+ * The menu keeps showing until the user chooses to exit.
+ */
 void CommandLineInterface::run() {
     int option = -1;
 
@@ -93,6 +138,9 @@ void CommandLineInterface::run() {
     } while (option != 0);
 }
 
+/**
+ * @brief Prints the main menu.
+ */
 void CommandLineInterface::showMenu() const {
     cout << "========================================\n";
     cout << "   Scientific Conference Assignment Tool\n";
@@ -106,11 +154,23 @@ void CommandLineInterface::showMenu() const {
     cout << "Option: ";
 }
 
+/**
+ * @brief Waits for the user to press Enter.
+ *
+ * This is used to pause between menu screens.
+ */
 void CommandLineInterface::waitForEnter() const {
     cout << "\nPress ENTER to continue...";
     cin.get();
 }
 
+/**
+ * @brief Reads one option from the menu.
+ *
+ * If the input is invalid, it clears the stream and returns -1.
+ *
+ * @return The chosen option, or -1 if the input was invalid.
+ */
 int CommandLineInterface::getOption() const {
     int option;
 
@@ -124,7 +184,12 @@ int CommandLineInterface::getOption() const {
     return option;
 }
 
-
+/**
+ * @brief Loads an input CSV file chosen by the user.
+ *
+ * It resets previously loaded data, parses the file,
+ * and stores the parsed submissions, reviewers and parameters.
+ */
 void CommandLineInterface::loadInputFile() {
     cout << "Enter input CSV file: ";
     string filename;
@@ -135,12 +200,13 @@ void CommandLineInterface::loadInputFile() {
         return;
     }
 
-    // reset any previously loaded data before attempting a new load
     submissions.clear();
     reviewers.clear();
     lastAssignments.clear();
     lastMissingReviews.clear();
+    lastRiskyReviewers.clear();
     assignmentRun = false;
+    riskAnalysisRun = false;
     dataLoaded = false;
 
     vector<string> errors;
@@ -161,6 +227,9 @@ void CommandLineInterface::loadInputFile() {
          << reviewers.size() << " reviewer(s)\n";
 }
 
+/**
+ * @brief Prints the submenu used to explore loaded data.
+ */
 void CommandLineInterface::showExploreMenu() const {
     cout << "--- Explore Data ---\n";
     cout << "1. View Submissions\n";
@@ -171,6 +240,12 @@ void CommandLineInterface::showExploreMenu() const {
     cout << "Option: ";
 }
 
+/**
+ * @brief Handles the explore-data submenu.
+ *
+ * Lets the user inspect submissions, reviewers and parameters
+ * after a file has been loaded.
+ */
 void CommandLineInterface::handleExploreData() {
     if (!dataLoaded) {
         cout << "No data loaded. Use option 1 first.\n";
@@ -194,6 +269,9 @@ void CommandLineInterface::handleExploreData() {
     } while (option != 0);
 }
 
+/**
+ * @brief Prints the loaded submissions.
+ */
 void CommandLineInterface::handleShowSubmissions() const {
     cout << "--- Submissions (" << submissions.size() << ") ---\n";
     for (const Submission& s : submissions) {
@@ -205,6 +283,9 @@ void CommandLineInterface::handleShowSubmissions() const {
     }
 }
 
+/**
+ * @brief Prints the loaded reviewers.
+ */
 void CommandLineInterface::handleShowReviewers() const {
     cout << "--- Reviewers (" << reviewers.size() << ") ---\n";
     for (const Reviewer& r : reviewers) {
@@ -216,6 +297,9 @@ void CommandLineInterface::handleShowReviewers() const {
     }
 }
 
+/**
+ * @brief Prints the current parameters and control settings.
+ */
 void CommandLineInterface::handleShowParameters() const {
     cout << "--- Parameters ---\n";
     cout << "  MinReviewsPerSubmission: " << params.minReviewsPerSubmission << "\n";
@@ -230,24 +314,30 @@ void CommandLineInterface::handleShowParameters() const {
     cout << "  OutputFileName: " << control.outputFileName << "\n";
 }
 
+/**
+ * @brief Prints all currently loaded data.
+ *
+ * This includes submissions, reviewers and parameters.
+ */
 void CommandLineInterface::handleShowAllData() const {
     handleShowSubmissions();
     handleShowReviewers();
     handleShowParameters();
 }
 
+/**
+ * @brief Runs the reviewer assignment algorithm.
+ *
+ * This creates a solver, computes the assignments,
+ * stores the results, and optionally writes them to a file.
+ */
 void CommandLineInterface::runAssignmentAlgorithm() {
     if (!dataLoaded) {
         cout << "No data loaded. Use option 1 first.\n";
         return;
     }
 
-    if (control.generateAssignments != 0 && control.generateAssignments != 1) {
-        cout << "Task 2.1 currently supports only GenerateAssignments = 0 or 1.\n";
-        return;
-    }
-
-    ReviewerAssignmentSolver solver(submissions, reviewers, params);
+    ReviewerAssignmentSolver solver(submissions, reviewers, params, control);
     bool feasible = solver.solve();
 
     lastAssignments = solver.getAssignments();
@@ -276,14 +366,59 @@ void CommandLineInterface::runAssignmentAlgorithm() {
     }
 }
 
+/**
+ * @brief Runs Risk Analysis (K=1): identifies which single reviewer's absence
+ *        would make a full assignment impossible.
+ *
+ * For each reviewer, the solver temporarily disables that reviewer, resets
+ * and re-runs Edmonds-Karp, then checks whether the required flow is still
+ * achievable. Reviewers for which the answer is "no" are reported as risky.
+ *
+ * Only executed when RiskAnalysis = 1 in the control settings.
+ * The results are appended to the output file via OutputWriter::writeRiskAnalysis.
+ *
+ * @complexity O(R * V * E^2) where R = number of reviewers, V = vertices, E = edges.
+ */
 void CommandLineInterface::riskAnalysis() {
     if (!dataLoaded) {
         cout << "No data loaded. Use option 1 first.\n";
         return;
     }
-    cout << "Not yet implemented.\n";
+    if (!assignmentRun) {
+        cout << "Run the assignment algorithm first (option 3).\n";
+        return;
+    }
+    if (control.riskAnalysis == 0) {
+        cout << "Risk analysis is disabled in the loaded file (RiskAnalysis = 0).\n";
+        return;
+    }
+
+    ReviewerAssignmentSolver riskSolver(submissions, reviewers, params, control);
+    riskSolver.solve();
+    lastRiskyReviewers = riskSolver.computeRiskyReviewers();
+    riskAnalysisRun = true;
+
+    if (lastRiskyReviewers.empty()) {
+        cout << "No risky reviewers found. A full assignment remains possible even if any single reviewer is absent.\n";
+    } else {
+        cout << "Risky reviewers (their absence makes full assignment impossible):";
+        for (int id : lastRiskyReviewers) cout << " " << id;
+        cout << "\n";
+    }
+
+    try {
+        OutputWriter::writeRiskAnalysis(control.outputFileName, control.riskAnalysis, lastRiskyReviewers);
+        cout << "Risk analysis appended to " << control.outputFileName << "\n";
+    } catch (const exception& e) {
+        cerr << e.what() << "\n";
+    }
 }
 
+/**
+ * @brief Exports the latest assignment results to a file.
+ *
+ * The user chooses the output filename.
+ */
 void CommandLineInterface::exportOutputFile() {
     if (!dataLoaded) {
         cout << "No data loaded. Use option 1 first.\n";

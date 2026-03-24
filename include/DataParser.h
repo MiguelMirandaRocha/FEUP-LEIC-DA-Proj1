@@ -11,34 +11,39 @@ using namespace std;
 
 /**
  * @defgroup Parsing Parsing
- * @brief CSV input parsing utilities.
+ * @brief Handles reading and parsing the input CSV file.
  */
 
 /**
  * @ingroup Parsing
- * @brief Static utility class for parsing the conference CSV input format.
+ * @brief Utility class used to parse the input file.
  *
- * Owns no state. All methods are static and stateless.
- * Called once per run by CommandLineInterface::loadInputFile().
+ * This class does not store any data.
+ * All functions are static and are only used to read the file
+ * and convert it into program structures.
  */
 class DataParser {
 public:
     /**
-     * @brief Parses all four sections of a conference CSV file into domain objects.
+     * @brief Parses the entire input file.
      *
-     * Sections must appear in order: Submissions, Reviewers, Parameters, Control.
-     * Lines beginning with '#' are section headers or comments and are skipped.
-     * Inline '#' comments are stripped from data rows before field splitting.
+     * The file is divided into sections:
+     * - Submissions
+     * - Reviewers
+     * - Parameters
+     * - Control
      *
-     * @param filename     Path to the input CSV file.
-     * @param submissions  Populated with parsed Submission objects (appended in order).
-     * @param reviewers    Populated with parsed Reviewer objects (appended in order).
-     * @param params       Populated with algorithm capacity parameters.
-     * @param control      Populated with execution control settings.
-     * @param errors       One entry appended per error found; parsing continues to collect all.
-     * @return true if no errors were encountered; false if errors is non-empty.
-     * @note Duplicate IDs within a section are treated as errors but do not stop parsing.
-     * @complexity O(N + M) where N = number of submissions, M = number of reviewers.
+     * Each section is processed line by line.
+     * Errors are collected but parsing continues.
+     *
+     * @param filename Path to the input file.
+     * @param submissions Vector where parsed submissions are stored.
+     * @param reviewers Vector where parsed reviewers are stored.
+     * @param params Structure with algorithm parameters.
+     * @param control Structure with control settings.
+     * @param errors Vector where errors are stored.
+     *
+     * @return true if parsing finished without errors, false otherwise.
      */
     static bool parse(const string& filename,
                       vector<Submission>& submissions,
@@ -48,43 +53,78 @@ public:
                       vector<string>& errors);
 
 private:
-    /// @brief Strips leading and trailing whitespace from s.
+    /**
+     * @brief Removes whitespace from the beginning and end of a string.
+     *
+     * @param s Input string.
+     * @return Trimmed string.
+     */
     static string trim(const string& s);
 
     /**
-     * @brief Strips any inline '#...' comment, then splits on commas and trims each token.
-     * @return Vector of trimmed, unquoted field strings.
+     * @brief Splits a CSV line into tokens.
+     *
+     * - Removes inline comments (# ...)
+     * - Splits by commas
+     * - Trims each field
+     * - Removes quotes if present
+     *
+     * @param line Input line.
+     * @return Vector of parsed tokens.
      */
     static vector<string> splitCSV(const string& line);
 
     /**
-     * @brief Parses one submission data line and appends the result to out.
-     * @param seen    Set of IDs already parsed in this section; used to detect duplicates.
-     * @return false if the line produced an error.
+     * @brief Parses one submission line.
+     *
+     * Checks for format errors and duplicate IDs.
+     *
+     * @param line Input line.
+     * @param out Vector where the submission is stored.
+     * @param seen Set of already seen IDs.
+     * @param errors Vector where errors are stored.
+     *
+     * @return true if valid, false otherwise.
      */
-    static bool parseSubmissionLine(const string& line, vector<Submission>& out,
-                                    unordered_set<int>& seen, vector<string>& errors);
+    static bool parseSubmissionLine(const string& line,
+                                    vector<Submission>& out,
+                                    unordered_set<int>& seen,
+                                    vector<string>& errors);
 
     /**
-     * @brief Parses one reviewer data line and appends the result to out.
-     * @param seen    Set of IDs already parsed in this section; used to detect duplicates.
-     * @return false if the line produced an error.
+     * @brief Parses one reviewer line.
+     *
+     * Similar to submission parsing but for reviewers.
+     *
+     * @return true if valid, false otherwise.
      */
-    static bool parseReviewerLine(const string& line, vector<Reviewer>& out,
-                                  unordered_set<int>& seen, vector<string>& errors);
+    static bool parseReviewerLine(const string& line,
+                                  vector<Reviewer>& out,
+                                  unordered_set<int>& seen,
+                                  vector<string>& errors);
 
     /**
-     * @brief Parses one "Key, Value" parameter line and stores it in out.
-     * @return false if the key is unrecognised or the value is malformed.
+     * @brief Parses one parameter line.
+     *
+     * Example:
+     * MinReviewsPerSubmission, 3
+     *
+     * @return true if valid, false otherwise.
      */
-    static bool parseParameterLine(const string& line, Parameters& out,
+    static bool parseParameterLine(const string& line,
+                                   Parameters& out,
                                    vector<string>& errors);
 
     /**
-     * @brief Parses one "Key, Value" control line and stores it in out.
-     * @return false if the key is unrecognised or the value is malformed.
+     * @brief Parses one control line.
+     *
+     * Example:
+     * GenerateAssignments, 1
+     *
+     * @return true if valid, false otherwise.
      */
-    static bool parseControlLine(const string& line, ControlSettings& out,
+    static bool parseControlLine(const string& line,
+                                 ControlSettings& out,
                                  vector<string>& errors);
 };
 

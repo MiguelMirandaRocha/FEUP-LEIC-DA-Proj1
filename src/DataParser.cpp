@@ -3,15 +3,46 @@
 #include <sstream>
 #include <unordered_set>
 
-using namespace std;
-bool DataParser::parse(const string& filename, vector<Submission>& submissions, vector<Reviewer>& reviewers, Parameters& params, ControlSettings& control, vector<string>& errors) {
-    std::ifstream file(filename);
+/**
+ * @brief Parses the input file and fills all data structures.
+ *
+ * This function reads the input file line by line and separates
+ * the content into different sections:
+ * - Submissions
+ * - Reviewers
+ * - Parameters
+ * - Control settings
+ *
+ * It also collects errors found during parsing.
+ *
+ * @param filename Input file path.
+ * @param submissions Output vector of submissions.
+ * @param reviewers Output vector of reviewers.
+ * @param params Output parameters structure.
+ * @param control Output control settings.
+ * @param errors Vector where parsing errors are stored.
+ *
+ * @return true if parsing was successful, false otherwise.
+ */
+bool DataParser::parse(const string& filename,
+                       vector<Submission>& submissions,
+                       vector<Reviewer>& reviewers,
+                       Parameters& params,
+                       ControlSettings& control,
+                       vector<string>& errors) {
+
+    ifstream file(filename);
     if (!file.is_open()) {
         errors.push_back("Cannot open file: " + filename);
         return false;
     }
+
+    // Default output filename
     control.outputFileName = "output.csv";
 
+    /**
+     * Keeps track of which section of the file we are reading
+     */
     enum State { NONE, SUBMISSIONS, REVIEWERS, PARAMETERS, CONTROL };
     State state = NONE;
 
@@ -23,26 +54,48 @@ bool DataParser::parse(const string& filename, vector<Submission>& submissions, 
         string trimmed = trim(line);
         if (trimmed.empty()) continue;
 
-        // Section header transitions
+        // Change parsing state depending on section headers
         if (trimmed == "#Submissions"){ state = SUBMISSIONS; continue; }
         if (trimmed == "#Reviewers"){ state = REVIEWERS; continue; }
         if (trimmed == "#Parameters"){ state = PARAMETERS; continue; }
         if (trimmed == "#Control") { state = CONTROL; continue; }
 
-        // Skip comment lines
+        // Ignore comment lines
         if (trimmed[0] == '#') continue;
 
         switch (state) {
-            case SUBMISSIONS: ok &= parseSubmissionLine(trimmed, submissions, seenSubs, errors); break;
-            case REVIEWERS: ok &= parseReviewerLine(trimmed, reviewers, seenRevs, errors); break;
-            case PARAMETERS: ok &= parseParameterLine(trimmed, params, errors); break;
-            case CONTROL: ok &= parseControlLine(trimmed, control, errors); break;
-            default: break;
+            case SUBMISSIONS:
+                ok &= parseSubmissionLine(trimmed, submissions, seenSubs, errors);
+                break;
+
+            case REVIEWERS:
+                ok &= parseReviewerLine(trimmed, reviewers, seenRevs, errors);
+                break;
+
+            case PARAMETERS:
+                ok &= parseParameterLine(trimmed, params, errors);
+                break;
+
+            case CONTROL:
+                ok &= parseControlLine(trimmed, control, errors);
+                break;
+
+            default:
+                break;
         }
     }
+
     return ok;
 }
 
+/**
+ * @brief Removes whitespace from both ends of a string.
+ *
+ * Used to clean lines before processing.
+ *
+ * @param s Input string.
+ * @return Trimmed string.
+ */
 string DataParser::trim(const string& s) {
     const string ws = " \t\r\n";
     size_t start = s.find_first_not_of(ws);
@@ -51,10 +104,20 @@ string DataParser::trim(const string& s) {
     return s.substr(start, end - start + 1);
 }
 
-// Strips everything from the first '#' onward, then splits on commas.
-// Strips surrounding quotes from each token.
+/**
+ * @brief Splits a CSV line into tokens.
+ *
+ * - Removes comments (anything after '#')
+ * - Splits by commas
+ * - Removes surrounding quotes
+ *
+ * @param line Input line.
+ * @return Vector of parsed tokens.
+ */
 vector<string> DataParser::splitCSV(const string& line) {
     string stripped = line;
+
+    // Remove inline comments
     size_t comment = stripped.find('#');
     if (comment != string::npos)
         stripped = stripped.substr(0, comment);
@@ -62,24 +125,41 @@ vector<string> DataParser::splitCSV(const string& line) {
     vector<string> tokens;
     stringstream ss(stripped);
     string token;
+
     while (getline(ss, token, ',')) {
         token = trim(token);
+
+        // Remove quotes if present
         if (token.size() >= 2 && token.front() == '"' && token.back() == '"')
             token = token.substr(1, token.size() - 2);
+
         tokens.push_back(token);
     }
+
     return tokens;
 }
 
+/**
+ * @brief Parses one submission line.
+ *
+ * Validates the format and stores the submission if valid.
+ *
+ * @return true if successful, false otherwise.
+ */
+bool DataParser::parseSubmissionLine(const string& line,
+                                     vector<Submission>& out,
+                                     unordered_set<int>& seen,
+                                     vector<string>& errors) {
 
-bool DataParser::parseSubmissionLine(const string& line, vector<Submission>& out, unordered_set<int>& seen, vector<string>& errors) {
     auto tokens = splitCSV(line);
+
     if (tokens.size() < 5) {
         errors.push_back("Submission line has too few fields: " + line);
         return false;
     }
 
     Submission s;
+
     try {
         s.id = stoi(tokens[0]);
         s.title = tokens[1];
@@ -92,23 +172,38 @@ bool DataParser::parseSubmissionLine(const string& line, vector<Submission>& out
         return false;
     }
 
+    // Check for duplicate IDs
     if (seen.count(s.id)) {
         errors.push_back("Duplicate submission id: " + to_string(s.id));
         return false;
     }
+
     seen.insert(s.id);
     out.push_back(s);
     return true;
 }
 
-bool DataParser::parseReviewerLine(const string& line, vector<Reviewer>& out, unordered_set<int>& seen, vector<string>& errors) {
+/**
+ * @brief Parses one reviewer line.
+ *
+ * Similar to submission parsing but for reviewers.
+ *
+ * @return true if successful, false otherwise.
+ */
+bool DataParser::parseReviewerLine(const string& line,
+                                   vector<Reviewer>& out,
+                                   unordered_set<int>& seen,
+                                   vector<string>& errors) {
+
     auto tokens = splitCSV(line);
+
     if (tokens.size() < 4) {
         errors.push_back("Reviewer line has too few fields: " + line);
         return false;
     }
 
     Reviewer r;
+
     try {
         r.id = stoi(tokens[0]);
         r.name = tokens[1];
@@ -124,20 +219,36 @@ bool DataParser::parseReviewerLine(const string& line, vector<Reviewer>& out, un
         errors.push_back("Duplicate reviewer id: " + to_string(r.id));
         return false;
     }
+
     seen.insert(r.id);
     out.push_back(r);
     return true;
 }
 
-bool DataParser::parseParameterLine(const string& line, Parameters& out, vector<string>& errors) {
+/**
+ * @brief Parses a parameter line.
+ *
+ * Matches keys like:
+ * - MinReviewsPerSubmission
+ * - MaxReviewsPerReviewer
+ * etc.
+ *
+ * @return true if valid, false otherwise.
+ */
+bool DataParser::parseParameterLine(const string& line,
+                                    Parameters& out,
+                                    vector<string>& errors) {
+
     auto tokens = splitCSV(line);
 
     if (tokens.size() < 2) {
         errors.push_back("Malformed parameter line (missing value): " + line);
         return false;
     }
+
     const string& key = tokens[0];
     int value = 0;
+
     try { value = stoi(tokens[1]); }
     catch (...) {
         errors.push_back("Parameters: invalid value for key: " + key);
@@ -154,11 +265,26 @@ bool DataParser::parseParameterLine(const string& line, Parameters& out, vector<
         errors.push_back("Parameters: unknown key: " + key);
         return false;
     }
+
     return true;
 }
 
-bool DataParser::parseControlLine(const string& line, ControlSettings& out, vector<string>& errors) {
+/**
+ * @brief Parses control settings from the input.
+ *
+ * Controls features like:
+ * - whether to generate assignments
+ * - whether to run risk analysis
+ * - output file name
+ *
+ * @return true if valid, false otherwise.
+ */
+bool DataParser::parseControlLine(const string& line,
+                                  ControlSettings& out,
+                                  vector<string>& errors) {
+
     auto tokens = splitCSV(line);
+
     if (tokens.size() < 2) {
         errors.push_back("Malformed control line (missing value): " + line);
         return false;
@@ -172,18 +298,22 @@ bool DataParser::parseControlLine(const string& line, ControlSettings& out, vect
             errors.push_back("Control: invalid value for GenerateAssignments");
             return false;
         }
+
     } else if (key == "RiskAnalysis") {
         try { out.riskAnalysis = stoi(tokens[1]); }
         catch (...) {
             errors.push_back("Control: invalid value for RiskAnalysis");
             return false;
         }
+
     } else if (key == "OutputFileName") {
         if (!tokens[1].empty())
             out.outputFileName = tokens[1];
+
     } else {
         errors.push_back("Control: unknown key: " + key);
         return false;
     }
+
     return true;
 }

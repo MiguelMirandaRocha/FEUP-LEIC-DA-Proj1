@@ -46,9 +46,11 @@ private:
     ControlSettings    control;
     bool               dataLoaded = false; ///< Guards menu actions that require loaded data.
     
-    vector<Assignment>   lastAssignments;
+    vector<Assignment>    lastAssignments;
     vector<MissingReview> lastMissingReviews;
-    bool assignmentRun = false;
+    vector<int>           lastRiskyReviewers;
+    bool assignmentRun   = false;
+    bool riskAnalysisRun = false;
     // --- Batch / startup ---
 
     /**
