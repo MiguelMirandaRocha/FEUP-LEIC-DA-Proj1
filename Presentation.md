@@ -1,292 +1,266 @@
-# Scientific Conference Organization Tool — Presentation Script
+# Scientific Conference Organization Tool
+## Reviewer-Submission Assignment via Max-Flow
+### Design of Algorithms (DA) — L.EIC016
 
-## 0. Introduction
+### MarkDown file version of PowerPoint Presentation
+---
 
-**What we built:** A tool that automatically assigns reviewers to paper submissions for a scientific conference, using a Max-Flow algorithm to guarantee each paper gets the required number of expert reviewers.
+## Introduction & The Core Challenge
 
-**The core challenge:** Given N submissions and M reviewers, each with domain expertise, assign reviews so that:
-- Every submission gets at least `MinReviewsPerSubmission` reviewers.
-- No reviewer is assigned more than `MaxReviewsPerReviewer` submissions.
-- A reviewer may only review a submission if their expertise matches the submission's topic.
+### What we built
+- A tool that automatically assigns reviewers to paper submissions for a scientific conference using a **Max-Flow algorithm**
 
-This is not a trivial scheduling problem — it is a **bipartite matching with capacities**, which maps exactly to a **Max-Flow** problem.
+### Main constraints
+- Every submission gets at least *MinReviewsPerSubmission* reviewers
+- No reviewer exceeds *MaxReviewsPerReviewer* submissions
+- Reviewer expertise must match submission topic
+
+This is a problem that can easily be solved by a Max-Flow algorithm, as explained in the next slide
 
 ---
 
-## 1. Problem Modelling — The Flow Network (T2.1)
+## Problem Modelling — The Flow Network
 
 ### Why Max-Flow?
-
-The assignment constraints have the same structure as a flow network:
-- Submissions *demand* a certain number of reviews → supply at the source.
-- Reviewers *supply* up to a maximum number of reviews → capacity at the sink.
-- Domain compatibility controls which reviewer-submission pairs are even possible → middle edges.
-
-### Network Construction (GenerateAssignments = 1 — Primary Domains Only)
-
-```
-         [cap = MinReviewsPerSubmission]       [cap = 1, only if domains match]     [cap = MaxReviewsPerReviewer]
-Source  ────────────────────────────────>  sub_i  ──────────────────────────────>  rev_j  ──────────────────────>  Sink
-```
-
-More precisely:
-
-| Edge | Capacity | Condition |
-|------|----------|-----------|
-| Source → sub_i | MinReviewsPerSubmission | Always |
-| sub_i → rev_j | 1 | submission.primaryTopic == reviewer.primaryExpertise |
-| rev_j → Sink | MaxReviewsPerReviewer | Always |
-
-**Total nodes:** 2 (source + sink) + N (submissions) + M (reviewers) = N + M + 2
-
-**Total edges:** N (source edges) + M (sink edges) + up to N×M (middle edges, only domain-matched pairs)
-
-### When is the assignment complete?
-
-The assignment is **fully satisfied** when:
-
-```
-max_flow == N × MinReviewsPerSubmission
-```
-
-This check works because each submission has its **own individual source edge**, capped at `MinReviewsPerSubmission`. Since all flow entering `sub_i` must pass through that edge, it is impossible for one submission to "steal" capacity from another:
-
-```
-flow(sub_i) ≤ MinReviewsPerSubmission   for every i
-total_flow  = Σ flow(sub_i)             ≤ N × MinReviewsPerSubmission
-```
-
-If `total_flow == N × MinReviewsPerSubmission`, every term must equal exactly `MinReviewsPerSubmission` — all source edges are saturated, every submission is fully covered.
-
-This would **not** hold if a single source edge fed all submissions with capacity `N × MinReviewsPerSubmission` — in that case, flow could distribute unevenly (one submission over-covered, another under-covered) while still reaching the total. Separate per-submission edges prevent this.
-
-Every unit of flow represents exactly one valid reviewer-submission assignment.
-
-### Example (from project spec, dataset1)
-
-```
-Submissions:
-  31 — primary topic 3
-  87 — primary topic 1
-
-Reviewers:
-  1 — primary expertise 3
-  2 — primary expertise 1
-
-MinReviewsPerSubmission = 5,  MaxReviewsPerReviewer = 4
-```
-
-Network edges:
-```
-Source → sub_31  (cap 5)      Source → sub_87  (cap 5)
-sub_31 → rev_1   (cap 1)      sub_87 → rev_2   (cap 1)
-rev_1  → Sink    (cap 4)      rev_2  → Sink     (cap 4)
-```
-
-Max-flow = 2 (one assignment per reviewer, each reviewer has only one compatible submission).
-Required = 10. Assignment is **incomplete** — missing reviews are reported.
+- Submissions need reviews → supply at source
+- Reviewers provide capacity → capacity at sink
+- Domain/expertise compatibility → middle edges
 
 ---
 
-## 2. The Algorithm — Edmonds-Karp
+## Graph Structure
 
-We use **Edmonds-Karp**, a specific implementation of Ford-Fulkerson that finds augmenting paths using **BFS** (shortest path in terms of number of edges).
+### Vertex
+- Source
+- Sink
+- Submissions
+- Reviewers
 
-### Ford-Fulkerson concept
+Total nodes: 1 (source) + |Submissions| + |Reviewers| + 1 (sink)
 
-1. Find any path from Source to Sink in the **residual graph** with available capacity.
-2. Push as much flow as possible along that path (bottleneck = minimum edge capacity on path).
-3. Update residual capacities (forward edge decreases, backward edge increases).
-4. Repeat until no augmenting path exists.
+### Edges
+- Source → Submission : capacity = MinReviewsPerSubmission
+- Submission → Reviewer : capacity = 1
+- Reviewer → Sink : capacity = MaxReviewsPerReviewer
+- No edge can exist between any 2 submissions
+- No edge can exist between any 2 reviewers
+- (Bipartite graph structure)
 
-### Why BFS instead of DFS?
-
-- DFS (plain Ford-Fulkerson) can take O(max_flow × E) iterations in the worst case — can be exponential.
-- BFS guarantees shortest augmenting paths → **Edmonds-Karp converges in O(V × E) augmentations**.
-- Total complexity: **O(V × E²)**
-
-### Residual graph
-
-Every forward edge `u → v (cap c, flow f)` generates:
-- A **forward residual edge** `u → v` with remaining capacity `c - f`
-- A **backward residual edge** `v → u` with capacity `f` (allows "undoing" previous assignments)
-
-The backward edges are what makes the algorithm optimal — they let it correct earlier suboptimal choices.
+Total edges: |Submissions| + |Reviewers| + |Middle edges|
 
 ---
 
-## 3. Interpreting Results — Partial Assignments
+## Graph.h file modification
 
-When `max_flow < N × MinReviewsPerSubmission`, some submissions are under-reviewed.
+### Split file:
+The core logic was split between 3 classes: **Edge.h**, **Vertex.h** and **Graph.h**
 
-For each submission `sub_i`, the flow passing through it equals the number of reviews assigned. The shortfall is:
+### New logic:
 
-```
-missing_i = MinReviewsPerSubmission - flow_through(sub_i)
-```
+**Edge setWeight(double w):** sets edge Weight
+**Graph – addResidualEdge():** automatic reverse edge
+**Edge Constructor:** flow initialized to 0
+**Graph - ~Graph():** graph destructor memory leak fixed
 
-We report:
-- **Assigned pairs** (what was successfully matched) — `#SubmissionId, ReviewerId, Match`
-- **Missing reviews** per under-reviewed submission — `#SubmissionId, Domain, MissingReviews`
-
-Both sections appear in the same output file. The `Match` column records the domain number on which the pair matched.
 
 ---
 
-## 4. Risk Analysis K=1 (T2.2)
+## The Theoretical Base Algorithm — Edmonds-Karp
 
-### The question
+### Ford-Fulkerson Concept
+- Find augmenting path on every iteration, from Source to Sink, in **residual graph** with available capacity
+- Push max flow along path: max flow = min(capacity - flow) of all edges in residual graph
+- Update residual capacities (forward decreases, backward increases)
+- Repeat until no augmenting path exists
 
-> Which single reviewer, if they fail to do their assignments, makes it impossible to achieve a full review assignment?
+**Edmonds-Karp** is based on the **Ford-Fulkerson** concept and uses **BFS** instead of **DFS** to find the augmenting paths on every iteration
 
-### Algorithm
+### BFS vs DFS?
+- DFS: O(max_flow × E) — overall complexity can be **exponential**
+- BFS guarantees shortest augmenting paths → **O(V × E) augmentations, each taking O(E)**
 
-1. Run the base assignment → obtain `required_flow = N × MinReviewsPerSubmission`.
-2. For each reviewer `r`:
-   a. **Disable** `r`: set capacity of edge `rev_r → Sink` to 0.
-   b. **Reset** all flow values to 0 on every edge (including reverse edges).
-   c. **Re-run** Edmonds-Karp on the now-modified graph.
-   d. If `achieved_flow < required_flow` → reviewer `r` is **risky**.
-   e. **Re-enable** `r`: restore capacity of `rev_r → Sink` to `MaxReviewsPerReviewer`.
-3. Report sorted list of risky reviewer IDs under `#Risk Analysis: 1`.
-
-### Complexity
-
-- Base run: O(V × E²)
-- Per reviewer: O(V × E²)
-- Total: **O(M × V × E²)** where M = number of reviewers
-
-### Intuition
-
-A reviewer is risky when they are the **sole bridge** between some set of submissions and the required flow. If domain expertise is concentrated (e.g., only one reviewer knows topic 5), removing them leaves those submissions unreviewed.
-
-### Non-trivial example
-
-```
-Submissions: A (topic 1), B (topic 1)
-Reviewers:   1 (topic 1), 2 (topic 1)
-MinReviews = 2, MaxPerReviewer = 1
-```
-Both reviewers are risky — removing either one leaves one submission with only 1 review instead of 2.
+**Total complexity: O(V × E²)**
 
 ---
 
-## 5. Risk Analysis K > 1 (T2.3 — Outline Only)
+## The Theoretical Base Algorithm — Edmonds-Karp
 
-### The question
+"BFS guarantees shortest augmenting paths → **O(V × E) augmentations, each taking O(E)**". Why?!
 
-> Which group of K reviewers, if absent simultaneously, makes full assignment impossible?
+BFS always finds the shortest path from source to sink. If an edge is completely filled, it disappears from residual graph, and may only appear if flow comes backwards from it.
 
-### Why it's harder
+That means that there was a path with distance > previous + 2 created.
 
-For K=1 we try M individual removals. For K=2 we would need to try **C(M, 2) = M(M-1)/2** pairs, for K=3 it's C(M,3), and so on. In general the brute-force approach is **O(C(M, K) × V × E²)**, which grows exponentially with K.
-
-### Better approach — Minimum Vertex Cut
-
-The problem can be rephrased as: *find a set of K reviewer-nodes whose removal disconnects enough flow from source to sink.*
-
-This is related to the **minimum vertex cut** problem:
-1. **Node splitting**: replace each reviewer node `r` with two nodes `r_in` and `r_out`, connected by an internal edge of capacity 1.
-2. Run max-flow on this split graph — the minimum cut corresponds to the minimum set of reviewers to remove.
-3. If the min cut ≤ K, the cut reviewers are collectively risky.
-
-**Finding the minimum cut:** by the max-flow min-cut theorem, the maximum flow equals the minimum cut capacity. So one run of Edmonds-Karp on the split graph identifies the minimum risky group — **O(V × E²)**.
-
-**Enumerating all risky sets of size exactly K** remains exponential. In practice, only the minimum cut (smallest risky group) is typically reported.
-
-### Complexity summary
-
-| Approach | Complexity |
-|----------|------------|
-| Brute force (all K-subsets) | O(C(M,K) × V × E²) |
-| Minimum cut (smallest risky group) | O(V × E²) on node-split graph |
+Since in a graph the max distance between 2 vertices is |V|, there can be at most (V/2) iterations, meaning O(V) for every edge → O(E). Therefore, O(V × E) augmentations, each taking O(E)
 
 ---
 
-## 6. General Formulation — Secondary Domains (T2.4 — Outline Only)
+## Residual Graph & Completeness Check
 
-### What changes
+### Residual Graph
+- Forward edge u → v (cap c, flow f): residual = **c - f**
+- Backward edge v → u: capacity = **f** (allows "undoing" prior choices)
+- Backward edges make the algorithm **optimal**
 
-In T2.4 (GenerateAssignments = 3), all four domain combinations are considered:
+### When Is the Assignment Complete?
+- Fully satisfied when: **max_flow == N × MinReviewsPerSubmission**
+- Each sub has its own source edge (cap = MinReviews) → no sub can "steal" from another
+- If total = N × MinReviews, every source edge is saturated → all submissions covered
 
-| Submission domain | Reviewer domain |
-|-------------------|-----------------|
-| Primary | Primary |
-| Primary | Secondary |
-| Secondary | Primary |
-| Secondary | Secondary |
-
-This is the most general assignment variant. A reviewer can review a submission if **any** of their domain fields matches **any** of the submission's domain fields.
-
-### Network modification
-
-The graph structure is identical to T2.1, but we add more middle edges:
-
-```
-sub_i → rev_j   capacity = 1   if ANY of:
-    submission.primaryTopic   == reviewer.primaryExpertise
-    submission.primaryTopic   == reviewer.secondaryExpertise   (if defined)
-    submission.secondaryTopic == reviewer.primaryExpertise     (if defined)
-    submission.secondaryTopic == reviewer.secondaryExpertise   (if both defined)
-```
-
-Note: a submission-reviewer pair still gets **at most one edge** (capacity 1), even if multiple domain combinations match.
-
-### Why it's more complex
-
-- More edges → potentially much larger residual graph.
-- The optimal assignment may prefer some domain combinations over others (e.g., primary-primary is a stronger match than secondary-secondary). Pure max-flow does not express preferences — it only maximises total flow.
-- Extending the model to express preference weights would require **min-cost max-flow**, a significantly harder problem.
-
-### Complexity
-
-Same algorithm (Edmonds-Karp), but with up to 4× more middle edges:
-- **O(V × E²)** where E now includes all four domain-pair edge types.
-- In the densest case, E ≈ N×M (all domain combinations match), so complexity ≈ O((N+M) × (N×M)²).
+Each unit of flow = **one valid reviewer-submission assignment**
 
 ---
 
-## 7. Implemented Variant — GenerateAssignments = 2
+## Risk Analysis — K = 1 (T2.2)
 
-This is the variant we implement in addition to T2.1. It extends T2.1 by also allowing the **secondary submission domain** to match the **reviewer's primary expertise**:
+### The Question:
+If a single reviewer went missing, would the assignment still be possible?
 
-```
-sub_i → rev_j   capacity = 1   if:
-    submission.primaryTopic   == reviewer.primaryExpertise   (T2.1 edges)
-    OR
-    submission.secondaryTopic == reviewer.primaryExpertise   (added for value=2)
-```
+### Algorithm – Primary only and no assignment output needed
 
-Reviewer secondary expertise is **not used** in this variant.
+Assumes "Basic Formulation" as only primary → primary connections
 
-The `matchedDomain` recorded in the output is whichever submission domain created the matched edge.
+- Group submissions by primary topic → compute **required** per domain
+- Group reviewers by primary topic → compute **TotalReviewerCapacity** per domain
+- For each domain D: check if (**TotalReviewerCapacity** - **MaxReviewsPerReviewer**) < **required**
+- If true → all reviewers for that domain are **risky**
 
-This falls between T2.1 (primary only) and the full T2.4, and is fully implementable with the same Edmonds-Karp algorithm — just a richer graph.
-
----
-
-## 8. Complexity Summary
-
-| Task | Algorithm | Complexity |
-|------|-----------|------------|
-| T2.1 — Assignment (primary domains) | Edmonds-Karp | O(V × E²) |
-| T2.1 ext — Assignment (+ secondary submission domain) | Edmonds-Karp (more edges) | O(V × E²) |
-| T2.2 — Risk analysis K=1 | M × Edmonds-Karp | O(M × V × E²) |
-| T2.3 — Risk analysis K>1 (min cut) | Edmonds-Karp on split graph | O(V × E²) |
-| T2.3 — Risk analysis K>1 (all K-sets) | Brute force | O(C(M,K) × V × E²) |
-| T2.4 — General (all domain combos) | Edmonds-Karp (denser graph) | O(V × E²) |
-
-Where: V = N + M + 2,  E ≤ N + M + N×M
+**Complexity** Per domain: O(1) | Total: **O(D + R log R)**
+O(D) for domain checks, O(R log R) for sorting the final risky reviewer output
 
 ---
 
-## 9. Key Design Choices
+## Risk Analysis — K = 1 (T2.2)
 
-| Choice | Reason |
-|--------|--------|
-| `Graph<NodeInfo>` instead of `Graph<int>` | Allows the node to carry its type (SOURCE/SINK/SUBMISSION/REVIEWER) and original ID, avoiding parallel index arrays |
-| Static `DataParser` class | CSV parsing is a pure function with no state — a static class communicates this clearly |
-| `matchedDomain` stored on edge at build time | During `extractResults` the edge's original domain cannot be reconstructed from IDs alone when secondary domains are involved |
-| BFS augmenting paths (Edmonds-Karp) | Guarantees polynomial O(V × E²) bound; DFS (plain Ford-Fulkerson) can cycle on fractional capacities |
-| Risk analysis resets all flow before each re-run | Reusing a partial flow from a previous run could pollute results when a reviewer is disabled |
-| Risk section appended to the same output file | Spec says "the order of sections in the output file is immaterial" — one file simplifies the interface |
+### Algorithm – Assignment Output needed and Secondary connections possible
+
+This algorithm's time complexity is much higher than previous, but it is the only way we encountered to tackle the problem when considering secondary domains, as well as an assignment output.
+
+The algorithm is simple: for every reviewer there is, if we disable them (remove their vertex) and run Edmonds-Karp (T2.1), if Max-Flow isn't enough, then they can't be removed.
+
+In that case, they are **risky** and should be added to the list of risky reviewers
+
+**Complexity O(R × V × E²)**
+
+---
+
+## Risk Analysis — K > 1 (T2.3 Outline)
+
+### The Challenge
+- Which group of K reviewers, if absent simultaneously, makes the assignment completion impossible?
+
+---
+
+## Risk Analysis — K > 1 (T2.3 Outline)
+
+### Brute Force Approach
+- Try all subsets of size K of the reviewer group → **grows exponential with K**
+- Considering there would be |M|C_k groups, this algorithm's complexity would be **O(|M|C_k × V × E²)**
+- Because for each group, there would be O(k) work to disable reviewers + O(V × E²) to run Edmonds-Karp, totaling O(V × E²) for every group
+
+This is the necessary approach if secondary domains of submissions (or reviewers) are to be considered.
+
+---
+
+## Risk Analysis — K > 1 (T2.3 Outline)
+
+### Possibly Better Approach
+
+**Notes:** In this approach, we are once again considering that "Basic Formulation" means there are only being considered primary to primary edges, as discussed in class.
+
+In this case, we can once again take advantage of counting max possible assignments, like in T2.2.
+
+- Group submissions by primary topic → compute **required** per domain
+- Group reviewers by primary topic → compute **TotalReviewerCapacity** per domain
+- For each domain D: check if (**TotalReviewerCapacity** - (**K × MaxReviewsPerReviewer**)) < **required**
+- If true → any group of K reviewers for that domain is **risky**
+
+**Complexity** Per domain: O(1) | Total: **O(D + R log R)**
+O(D) for domain checks, O(R log R) for sorting the risky reviewers
+
+---
+
+## Domain Variants — T2.4
+
+### T2.4 General — Primaries and Secondaries considered
+- Up to **4× more edges** — still at most one edge per pair (capacity = 1)
+- This means that the process of creating the graph is a bit harder, although not changing complexity
+
+### Interpretations of the problem's wording:
+- There is no difference between Primary→Primary and Secondary→Secondary
+- There IS a difference
+
+Considering the "no difference" interpretation, our proposed algorithm is the same as T2.1, meaning a simple Max-Flow algorithm, just in a more complex graph.
+
+This approach's complexity is: **O(V × E²)**
+
+---
+
+## Domain Variants — T2.4
+
+### T2.4 General – Preference approach
+
+In this approach, we would try to implement an algorithm where the edges created are weighted, in an approach similar to:
+
+- PrimaryExpertise → PrimaryDomain: Weight = 0
+- PrimaryExpertise → SecondaryDomain: Weight = 1
+- SecondaryExpertise → PrimaryDomain: Weight = 1
+- SecondaryExpertise → SecondaryDomain: Weight = 2
+
+Our proposed solution will prioritise solutions with better Domain/Expertise matches
+
+---
+
+## Domain Variants — T2.4
+
+### T2.4 General – Preference approach
+
+**Algorithm** — Successive Shortest Paths with Potentials
+
+Since the distance will always be 3, we will find the lowest costing path (better Domain/Expertise match) first
+
+1. Run Bellman-Ford once to store initial potentials – **O(V × E)**
+2. Reweight edges using potentials; all costs become ≥ 0 – **O(E)**
+3. Run Dijkstra to find cheapest augmenting path – **O(E × log V)**
+4. If no path exists: stop
+5. Push flow along path **O(V)**
+6. Update potentials – **O(V)**
+7. Repeat from step 2 – **O(|Submissions| × MinReviewsPerSubmission)**
+
+**Complexity: O(V × E log V × |Submissions| × MinReviewsPerSubmission)**
+
+---
+
+## Complexity Summary
+
+| Task | Algorithm | Complexity                                                 |
+|------|-----------|------------------------------------------------------------|
+| T2.1 — Primary domains | Edmonds-Karp | O(V × E²)                                                  |
+| T2.1 ext — + Secondary sub | Edmonds-Karp (more edges) | O(V × E²)                                                  |
+| T2.2 — Risk K=1 | Domain-capacity check | O(D + R log R)                                             |
+| T2.3 — Risk K>1 (primary domains) | Domain-capacity check | O(D + R log R)                                             |
+| T2.3 — Risk K>1 (all sets) | Brute force | O(\|M\|C_k × V × E²)                                       |
+| T2.4 — Preference (weighted) | Successive Shortest Paths | O(V × E log V × \|Submissions\| × MinReviewsPerSubmission) |
+
+---
+
+## Key Design Choices
+
+### Graph Class
+- **Graph\<NodeInfo\>** instead of Graph\<int\> — node carries type (SOURCE / SINK / SUBMISSION / REVIEWER) and original ID
+- **matchedDomain on edge** — needed when secondary domains are involved
+- **BFS augmenting paths** — guarantees polynomial O(V × E²); DFS can cycle
+
+### Implementation
+- **Static DataParser** — CSV parsing as a pure function; rejects inconsistent input with error summary
+- **Full flow reset per risk test** — reusing partial flow could pollute results
+- **Batch mode (myProg -b)** — CLI + interactive menu; single output file with risk section appended
+- **Doxygen documentation** — all functions annotated with time complexity
+
+---
+
+## Thank You
+
+Questions?
+
+Design of Algorithms — Spring 2026
