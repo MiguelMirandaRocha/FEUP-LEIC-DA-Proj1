@@ -15,10 +15,6 @@ using namespace std;
  * - missing reviews (if any)
  *
  * The format follows the one specified in the project statement.
- *
- * @param filename Output file path.
- * @param assignments List of computed assignments.
- * @param missing List of missing reviews (if solution is incomplete).
  */
 void OutputWriter::writeAssignments(const string& filename,
                                     const vector<Assignment>& assignments,
@@ -97,10 +93,6 @@ void OutputWriter::writeAssignments(const string& filename,
  * This is used in Task 2.3.
  * It writes the list of reviewers that, if removed,
  * would affect the assignment.
- *
- * @param filename Output file path.
- * @param K Number of risky reviewers to report.
- * @param riskyReviewers List of reviewer IDs considered risky.
  */
 void OutputWriter::writeRiskAnalysis(const string& filename,
                                      int K,

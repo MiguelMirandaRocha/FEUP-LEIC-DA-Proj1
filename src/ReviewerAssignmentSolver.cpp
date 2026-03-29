@@ -9,11 +9,6 @@ using namespace std;
  *
  * It stores the parsed submissions, reviewers and parameters
  * so the assignment can be computed later.
- *
- * @param submissions List of submissions read from the input file.
- * @param reviewers List of reviewers read from the input file.
- * @param params Parameters used in the assignment problem.
- * @param control Control settings for the assignment process.
  */
 ReviewerAssignmentSolver::ReviewerAssignmentSolver(
     const vector<Submission>& submissions,
@@ -74,18 +69,6 @@ vector<Assignment> ReviewerAssignmentSolver::getAssignments() const {
  */
 vector<MissingReview> ReviewerAssignmentSolver::getMissingReviews() const {
     return missingReviews;
-}
-
-/**
- * @brief Returns the value of the maximum flow.
- *
- * In this problem, the max flow corresponds to the total number
- * of review assignments that were possible.
- *
- * @return Maximum flow value.
- */
-int ReviewerAssignmentSolver::getMaxFlow() const {
-    return maxFlow;
 }
 
 /**
@@ -334,6 +317,14 @@ void ReviewerAssignmentSolver::computeMissingReviews() {
     });
 }
 
+/**
+ * @brief Resets flow to 0 on every edge, including reverse edges.
+ *
+ * Called before re-running Edmonds-Karp during risk analysis so that
+ * previous flow values do not pollute the new computation.
+ *
+ * @complexity O(V + E)
+ */
 void ReviewerAssignmentSolver::resetFlows() {
     for (auto v : graph.getVertexSet()) {
         for (auto e : v->getAdj()) {
@@ -342,6 +333,15 @@ void ReviewerAssignmentSolver::resetFlows() {
     }
 }
 
+/**
+ * @brief Temporarily removes a reviewer from the flow network.
+ *
+ * Sets the reviewer→sink edge capacity to 0, effectively preventing
+ * any flow through that reviewer without removing graph structure.
+ * Call enableReviewer() to restore.
+ *
+ * @param reviewerId ID of the reviewer to disable.
+ */
 void ReviewerAssignmentSolver::disableReviewer(int reviewerId) {
     auto rv = graph.findVertex({NodeInfo::REVIEWER, reviewerId});
     if (rv == nullptr) return;
@@ -353,6 +353,14 @@ void ReviewerAssignmentSolver::disableReviewer(int reviewerId) {
     }
 }
 
+/**
+ * @brief Restores a previously disabled reviewer to the flow network.
+ *
+ * Resets the reviewer→sink edge capacity back to params.maxReviewsPerReviewer.
+ * Must be called after disableReviewer() once the flow test is complete.
+ *
+ * @param reviewerId ID of the reviewer to re-enable.
+ */
 void ReviewerAssignmentSolver::enableReviewer(int reviewerId) {
     auto rv = graph.findVertex({NodeInfo::REVIEWER, reviewerId});
     if (rv == nullptr) return;
@@ -365,26 +373,26 @@ void ReviewerAssignmentSolver::enableReviewer(int reviewerId) {
 }
 
 /**
- * @brief Identifies risky reviewers using a per-domain counting argument.
+ * @brief Identifies risky reviewers.
  *
- * For each domain D, the total required reviews is:
- *   required_D = |submissions_D| * MinReviewsPerSubmission
+ * Dispatches to one of two strategies depending on GenerateAssignments:
  *
- * The maximum capacity if one reviewer is absent is:
- *   capacity_D = (|reviewers_D| - 1) * MaxReviewsPerReviewer
+ * - GenerateAssignments <= 1 (primary domains only): uses a fast per-domain
+ *   counting argument. For each domain D, checks if removing one reviewer
+ *   drops capacity below the required flow. Symmetric across all reviewers
+ *   in the same domain, so no flow computation is needed.
+ *   @complexity O(R log R)
  *
- * If capacity_D < required_D, then removing any single reviewer from D
- * makes a full assignment impossible — every reviewer in that domain is risky.
- *
- * This works because all reviewers in the same domain have equal capacity,
- * so the check is symmetric: it doesn't matter which one is removed.
- *
- * @note Only valid for primary-domain-only matching (GenerateAssignments <= 1).
- *       With secondary expertise, the per-domain decomposition breaks down.
- *
- * @complexity O(R log R) — dominated by the final sort.
+ * - GenerateAssignments >= 2 (secondary submission domains active): the
+ *   per-domain decomposition breaks down because submissions can match
+ *   reviewers outside their primary domain. Uses the flow-based approach
+ *   instead (see computeRiskyReviewersFlowBased).
+ *   @complexity O(R * V * E^2)
  */
 vector<int> ReviewerAssignmentSolver::computeRiskyReviewers() {
+    if (control.generateAssignments >= 2)
+        return computeRiskyReviewersFlowBased();
+
     map<int, int> subCountPerDomain;
     for (const Submission& s : submissions)
         subCountPerDomain[s.primaryTopic]++;
@@ -405,6 +413,35 @@ vector<int> ReviewerAssignmentSolver::computeRiskyReviewers() {
         }
     }
 
+    sort(risky.begin(), risky.end());
+    return risky;
+}
+
+/**
+ * @brief Flow-based risk analysis for GenerateAssignments >= 2.
+ *
+ * For each reviewer, temporarily disables their reviewer->sink edge,
+ * resets all flows to zero, re-runs Edmonds-Karp, and marks the reviewer
+ * as risky if the resulting max flow is below the required flow.
+ * Restores the graph to a clean state after all reviewers are checked.
+ *
+ * @return Sorted vector of risky reviewer IDs.
+ * @complexity O(R * V * E^2)
+ */
+vector<int> ReviewerAssignmentSolver::computeRiskyReviewersFlowBased() {
+    int requiredFlow = static_cast<int>(submissions.size()) * params.minReviewsPerSubmission;
+    vector<int> risky;
+
+    for (const Reviewer& r : reviewers) {
+        disableReviewer(r.id);
+        resetFlows();
+        int flow = maxflow();
+        if (flow < requiredFlow)
+            risky.push_back(r.id);
+        enableReviewer(r.id);
+    }
+
+    resetFlows(); // leave graph in a clean state
     sort(risky.begin(), risky.end());
     return risky;
 }

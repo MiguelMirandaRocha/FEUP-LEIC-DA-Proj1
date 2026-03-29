@@ -44,3 +44,5 @@
 .idea/
 cmake-build-*/
 docs/html/
+build/*
+dataset/*

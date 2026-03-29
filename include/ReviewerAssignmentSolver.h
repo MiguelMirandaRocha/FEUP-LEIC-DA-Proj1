@@ -26,6 +26,7 @@ public:
      * @param submissions List of submissions.
      * @param reviewers List of reviewers.
      * @param params Problem parameters (min/max reviews, etc.).
+     * @param control Control settings (GenerateAssignments, RiskAnalysis, etc.).
      */
     ReviewerAssignmentSolver(const vector<Submission>& submissions,
                              const vector<Reviewer>& reviewers,
@@ -47,9 +48,6 @@ public:
 
     /// @brief Returns missing review information (if any).
     vector<MissingReview> getMissingReviews() const;
-
-    /// @brief Returns the max flow value.
-    int getMaxFlow() const;
 
     /**
      * @brief Identifies risky reviewers using a counting argument (primary domains only).
@@ -135,6 +133,18 @@ private:
 
     /// @brief Restores the reviewer->sink edge capacity to params.maxReviewsPerReviewer.
     void enableReviewer(int reviewerId);
+
+    /**
+     * @brief Flow-based risk analysis used when GenerateAssignments >= 2.
+     *
+     * For each reviewer: disables them, resets all flows, re-runs Edmonds-Karp,
+     * and marks them risky if the resulting flow is below the required flow.
+     * Restores the graph to a clean state afterwards.
+     *
+     * @return Sorted vector of risky reviewer IDs.
+     * @complexity O(R * V * E^2)
+     */
+    vector<int> computeRiskyReviewersFlowBased();
 };
 
 #endif

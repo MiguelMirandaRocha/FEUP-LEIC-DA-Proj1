@@ -13,9 +13,6 @@ using namespace std;
  *
  * If the program is run without arguments, it opens the normal menu.
  * If it is run with "-b input.csv output.csv", it runs in batch mode.
- *
- * @param argc Number of command line arguments.
- * @param argv Array of command line arguments.
  */
 void CommandLineInterface::start(int argc, char* argv[]) {
     if (argc == 1) {
@@ -51,7 +48,6 @@ void CommandLineInterface::runBatchMode(const string& inputFile, const string& o
     lastMissingReviews.clear();
     lastRiskyReviewers.clear();
     assignmentRun = false;
-    riskAnalysisRun = false;
     dataLoaded = false;
 
     vector<string> errors;
@@ -77,17 +73,16 @@ void CommandLineInterface::runBatchMode(const string& inputFile, const string& o
     if (!feasible)
         cerr << "[warning] Full assignment not possible. Some submissions lack enough qualified reviewers.\n";
 
-    try {
-        OutputWriter::writeAssignments(outputFile, lastAssignments, lastMissingReviews);
-    } catch (const exception& e) {
-        cerr << e.what() << "\n";
+    if (control.generateAssignments != 0) {
+        try {
+            OutputWriter::writeAssignments(outputFile, lastAssignments, lastMissingReviews);
+        } catch (const exception& e) {
+            cerr << e.what() << "\n";
+        }
     }
 
     if (control.riskAnalysis != 0) {
-        ReviewerAssignmentSolver riskSolver(submissions, reviewers, params, control);
-        riskSolver.solve();
-        lastRiskyReviewers = riskSolver.computeRiskyReviewers();
-        riskAnalysisRun = true;
+        lastRiskyReviewers = solver.computeRiskyReviewers();
 
         try {
             OutputWriter::writeRiskAnalysis(outputFile, control.riskAnalysis, lastRiskyReviewers);
@@ -206,7 +201,6 @@ void CommandLineInterface::loadInputFile() {
     lastMissingReviews.clear();
     lastRiskyReviewers.clear();
     assignmentRun = false;
-    riskAnalysisRun = false;
     dataLoaded = false;
 
     vector<string> errors;
@@ -396,7 +390,6 @@ void CommandLineInterface::riskAnalysis() {
     ReviewerAssignmentSolver riskSolver(submissions, reviewers, params, control);
     riskSolver.solve();
     lastRiskyReviewers = riskSolver.computeRiskyReviewers();
-    riskAnalysisRun = true;
 
     if (lastRiskyReviewers.empty()) {
         cout << "No risky reviewers found. A full assignment remains possible even if any single reviewer is absent.\n";

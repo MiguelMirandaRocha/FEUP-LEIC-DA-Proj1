@@ -37,6 +37,6 @@ doxygen Doxyfile
 
 ## Group
 
-Class 13, Group XX
+Class 13, Group 6
 Eduarda Magno - up202305236@up.pt
 Miguel Rocha - up202405484@up.pt
