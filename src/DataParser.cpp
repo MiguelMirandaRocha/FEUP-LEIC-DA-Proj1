@@ -14,15 +14,6 @@
  * - Control settings
  *
  * It also collects errors found during parsing.
- *
- * @param filename Input file path.
- * @param submissions Output vector of submissions.
- * @param reviewers Output vector of reviewers.
- * @param params Output parameters structure.
- * @param control Output control settings.
- * @param errors Vector where parsing errors are stored.
- *
- * @return true if parsing was successful, false otherwise.
  */
 bool DataParser::parse(const string& filename,
                        vector<Submission>& submissions,

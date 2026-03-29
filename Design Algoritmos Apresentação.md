@@ -15,7 +15,7 @@
 - No reviewer exceeds *MaxReviewsPerReviewer* submissions
 - Reviewer expertise must match submission topic
 
-This is a problem that can easily be solved by a Max-Flow algorithm, as explained in the next slide
+This is a problem that can easily be solved by a **Max-Flow** algorithm, as explained in the next slide
 
 ---
 
@@ -42,8 +42,8 @@ Total nodes: 1 (source) + |Submissions| + |Reviewers| + 1 (sink)
 - Source → Submission : capacity = MinReviewsPerSubmission
 - Submission → Reviewer : capacity = 1
 - Reviewer → Sink : capacity = MaxReviewsPerReviewer
-- No edge can exist between any 2 submissions
-- No edge can exist between any 2 reviewers
+- No edge can exist between any 2 submissions;
+- No edge can exist between any 2 reviewers;
 - (Bipartite graph structure)
 
 Total edges: |Submissions| + |Reviewers| + |Middle edges|
@@ -58,10 +58,18 @@ The core logic was split between 3 classes: **Edge.h**, **Vertex.h** and **Graph
 ### New logic:
 
 **Edge setWeight(double w):** sets edge Weight
+
 **Graph – addResidualEdge():** automatic reverse edge
+
 **Edge Constructor:** flow initialized to 0
+
 **Graph - ~Graph():** graph destructor memory leak fixed
 
+---
+
+## Example — Dataset 1 Flow Network
+
+Max Flow = 2 | Required = 10 → **Assignment Incomplete (8 missing reviews)**
 
 ---
 
@@ -69,7 +77,7 @@ The core logic was split between 3 classes: **Edge.h**, **Vertex.h** and **Graph
 
 ### Ford-Fulkerson Concept
 - Find augmenting path on every iteration, from Source to Sink, in **residual graph** with available capacity
-- Push max flow along path: max flow = min(capacity - flow) of all edges in residual graph
+- Push max flow along path: max flow = min(capacity-flow) of all edges in residual graph
 - Update residual capacities (forward decreases, backward increases)
 - Repeat until no augmenting path exists
 
@@ -91,7 +99,7 @@ BFS always finds the shortest path from source to sink. If an edge is completely
 
 That means that there was a path with distance > previous + 2 created.
 
-Since in a graph the max distance between 2 vertices is |V|, there can be at most (V/2) iterations, meaning O(V) for every edge → O(E). Therefore, O(V × E) augmentations, each taking O(E)
+Since in a graph the max distance between 2 vertex is |V|, there can be at most (V/2) iterations, meaning O(V) for every edge → O(E). Therefore, O(V × E) augmentations, each taking O(E)
 
 ---
 
@@ -116,31 +124,35 @@ Each unit of flow = **one valid reviewer-submission assignment**
 ### The Question:
 If a single reviewer went missing, would the assignment still be possible?
 
-### Algorithm – Primary only and no assignment output needed
+### Algorithm – Primary connections only (GenerateAssignments <= 1)
 
-Assumes "Basic Formulation" as only primary → primary connections
+Group submissions by primary topic → compute **required** per domain
 
-- Group submissions by primary topic → compute **required** per domain
-- Group reviewers by primary topic → compute **TotalReviewerCapacity** per domain
-- For each domain D: check if (**TotalReviewerCapacity** - **MaxReviewsPerReviewer**) < **required**
-- If true → all reviewers for that domain are **risky**
+Group reviewers by primary topic → compute **TotalReviewerCapacity** per domain
 
-**Complexity** Per domain: O(1) | Total: **O(D + R log R)**
+For each domain D: check if (**TotalReviewerCapacity - MaxReviewsPerReviewer**) < **required**
+
+If true → all reviewers for that domain are **risky**
+
+**Complexity** Per domain: **O(1)** | Total: **O(D + R log R)**
+
 O(D) for domain checks, O(R log R) for sorting the final risky reviewer output
 
 ---
 
 ## Risk Analysis — K = 1 (T2.2)
 
-### Algorithm – Assignment Output needed and Secondary connections possible
+### Algorithm – Secondary connections possible
 
-This algorithm's time complexity is much higher than previous, but it is the only way we encountered to tackle the problem when considering secondary domains, as well as an assignment output.
+This algorithm's time complexity is much higher than previous. This algorithm is the best way we found to tackle generateAssignments >= 2 with RiskAnalysis.
 
-The algorithm is simple: for every reviewer there is, if we disable them (remove their vertex) and run Edmonds-Karp (T2.1), if Max-Flow isn't enough, then they can't be removed.
+The algorithm is simple: for every reviewer there is, if we disable him (disable his vertex) and run Edmonds-Karp (T2.1), if Max-Flow isn't enough, then he can't be removed.
 
-In that case, they are **risky** and should be added to the list of risky reviewers
+In that case, he is **risky** and should be added to the list of risky reviewers
 
 **Complexity O(R × V × E²)**
+
+O(V×E²) for every reviewer O(R).
 
 ---
 
@@ -155,10 +167,10 @@ In that case, they are **risky** and should be added to the list of risky review
 
 ### Brute Force Approach
 - Try all subsets of size K of the reviewer group → **grows exponential with K**
-- Considering there would be |M|C_k groups, this algorithm's complexity would be **O(|M|C_k × V × E²)**
-- Because for each group, there would be O(k) work to disable reviewers + O(V × E²) to run Edmonds-Karp, totaling O(V × E²) for every group
+- Considering there would be |M| C_k groups, this algorithm's complexity would be **O(|M| C_k × V × E²)**
+- Because for each group, there would be O(k) work to disable reviewers + O(V × E²) to run Edmonds-Karp, totaling O(V × E²) for every group.
 
-This is the necessary approach if secondary domains of submissions (or reviewers) are to be considered.
+This is the necessary approach if generateAssignments >= 2
 
 ---
 
@@ -166,16 +178,20 @@ This is the necessary approach if secondary domains of submissions (or reviewers
 
 ### Possibly Better Approach
 
-**Notes:** In this approach, we are once again considering that "Basic Formulation" means there are only being considered primary to primary edges, as discussed in class.
+**Notes:** This approach is only valid for GenerateAssignments <= 1
 
 In this case, we can once again take advantage of counting max possible assignments, like in T2.2.
 
-- Group submissions by primary topic → compute **required** per domain
-- Group reviewers by primary topic → compute **TotalReviewerCapacity** per domain
-- For each domain D: check if (**TotalReviewerCapacity** - (**K × MaxReviewsPerReviewer**)) < **required**
-- If true → any group of K reviewers for that domain is **risky**
+Group submissions by primary topic → compute **required** per domain
 
-**Complexity** Per domain: O(1) | Total: **O(D + R log R)**
+Group reviewers by primary topic → compute **TotalReviewerCapacity** per domain
+
+For each domain D: check if (**TotalReviewerCapacity - (K × MaxReviewsPerReviewer)**) < **required**
+
+If true → any group of K reviewers for that domain is **risky**
+
+**Complexity** Per domain: **O(1)** | Total: **O(D + R log R)**
+
 O(D) for domain checks, O(R log R) for sorting the risky reviewers
 
 ---
@@ -187,7 +203,7 @@ O(D) for domain checks, O(R log R) for sorting the risky reviewers
 - This means that the process of creating the graph is a bit harder, although not changing complexity
 
 ### Interpretations of the problem's wording:
-- There is no difference between Primary→Primary and Secondary→Secondary
+- There is no difference between Primary->Primary and Secondary->Secondary
 - There IS a difference
 
 Considering the "no difference" interpretation, our proposed algorithm is the same as T2.1, meaning a simple Max-Flow algorithm, just in a more complex graph.
@@ -202,10 +218,10 @@ This approach's complexity is: **O(V × E²)**
 
 In this approach, we would try to implement an algorithm where the edges created are weighted, in an approach similar to:
 
-- PrimaryExpertise → PrimaryDomain: Weight = 0
-- PrimaryExpertise → SecondaryDomain: Weight = 1
-- SecondaryExpertise → PrimaryDomain: Weight = 1
-- SecondaryExpertise → SecondaryDomain: Weight = 2
+- PrimaryExpertise -> PrimaryDomain: Weight = 0
+- PrimaryExpertise -> SecondaryDomain: Weight = 1
+- SecondaryExpertise -> PrimaryDomain: Weight = 1
+- SecondaryExpertise -> SecondaryDomain: Weight = 2
 
 Our proposed solution will prioritise solutions with better Domain/Expertise matches
 
@@ -215,7 +231,7 @@ Our proposed solution will prioritise solutions with better Domain/Expertise mat
 
 ### T2.4 General – Preference approach
 
-**Algorithm** — Successive Shortest Paths with Potentials
+**Algorithm – Successive Shortest Paths with Potentials**
 
 Since the distance will always be 3, we will find the lowest costing path (better Domain/Expertise match) first
 
@@ -233,14 +249,15 @@ Since the distance will always be 3, we will find the lowest costing path (bette
 
 ## Complexity Summary
 
-| Task | Algorithm | Complexity                                                 |
-|------|-----------|------------------------------------------------------------|
-| T2.1 — Primary domains | Edmonds-Karp | O(V × E²)                                                  |
-| T2.1 ext — + Secondary sub | Edmonds-Karp (more edges) | O(V × E²)                                                  |
-| T2.2 — Risk K=1 | Domain-capacity check | O(D + R log R)                                             |
-| T2.3 — Risk K>1 (primary domains) | Domain-capacity check | O(D + R log R)                                             |
-| T2.3 — Risk K>1 (all sets) | Brute force | O(\|M\|C_k × V × E²)                                       |
-| T2.4 — Preference (weighted) | Successive Shortest Paths | O(V × E log V × \|Submissions\| × MinReviewsPerSubmission) |
+| Task | Algorithm | Complexity |
+|------|-----------|------------|
+| T2.1 – Primary domains | Edmonds-Karp | O(V × E²) |
+| T2.1 ext – + Secondary sub | Edmonds-Karp (more edges) | O(V × E²) |
+| T2.2 – Risk K=1, generateAssignments <= 1 | Domain-capacity check | O(D + R log R) |
+| T2.2 – Risk K=1, generateAssignments >= 2 | Iterative Disabling of Reviewers | O(R × V × E²) |
+| T2.3 – Risk K>1, generateAssignments <= 1 | Domain-capacity check | O(D + R log R) |
+| T2.3 – Risk K>1, generateAssignments >= 2 | Brute force | O(\|M\| C_k × V × E²) |
+| T2.4 – Preference (weighted) | Successive Shortest Paths | O(V × E log V × \|Submissions\| × MinReviewsPerSubmission) |
 
 ---
 

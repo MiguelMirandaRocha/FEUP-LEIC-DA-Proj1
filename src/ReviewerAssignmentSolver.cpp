@@ -9,11 +9,6 @@ using namespace std;
  *
  * It stores the parsed submissions, reviewers and parameters
  * so the assignment can be computed later.
- *
- * @param submissions List of submissions read from the input file.
- * @param reviewers List of reviewers read from the input file.
- * @param params Parameters used in the assignment problem.
- * @param control Control settings for the assignment process.
  */
 ReviewerAssignmentSolver::ReviewerAssignmentSolver(
     const vector<Submission>& submissions,

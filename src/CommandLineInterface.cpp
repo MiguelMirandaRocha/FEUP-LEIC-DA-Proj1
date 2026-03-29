@@ -13,9 +13,6 @@ using namespace std;
  *
  * If the program is run without arguments, it opens the normal menu.
  * If it is run with "-b input.csv output.csv", it runs in batch mode.
- *
- * @param argc Number of command line arguments.
- * @param argv Array of command line arguments.
  */
 void CommandLineInterface::start(int argc, char* argv[]) {
     if (argc == 1) {

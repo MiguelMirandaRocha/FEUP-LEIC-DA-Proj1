@@ -26,6 +26,7 @@ public:
      * @param submissions List of submissions.
      * @param reviewers List of reviewers.
      * @param params Problem parameters (min/max reviews, etc.).
+     * @param control Control settings (GenerateAssignments, RiskAnalysis, etc.).
      */
     ReviewerAssignmentSolver(const vector<Submission>& submissions,
                              const vector<Reviewer>& reviewers,
