@@ -49,8 +49,7 @@ private:
     vector<Assignment>    lastAssignments;
     vector<MissingReview> lastMissingReviews;
     vector<int>           lastRiskyReviewers;
-    bool assignmentRun   = false;
-    bool riskAnalysisRun = false;
+    bool assignmentRun = false;
     // --- Batch / startup ---
 
     /**
