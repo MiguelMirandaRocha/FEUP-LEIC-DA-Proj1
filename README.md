@@ -1,10 +1,32 @@
 # Scientific Conference Organization Tool
 
-A C++ tool that automates reviewer assignment for scientific conference submissions using maximum flow (Edmonds-Karp algorithm).
+<p align="center">
+  <img src="max-flow.png" width="400"/>
+</p>
 
-## Overview
+![Project Grade](https://img.shields.io/badge/Project_Grade-19.1%2F20-1E90FF?style=for-the-badge&labelColor=21262d)
+![Course](https://img.shields.io/badge/Course-DA-1E90FF?style=for-the-badge&labelColor=21262d)
+![Course Grade](https://img.shields.io/badge/Course_Grade-17%2F20-1E90FF?style=for-the-badge&labelColor=21262d)
+![Year](https://img.shields.io/badge/Year-2025%2F26-1E90FF?style=for-the-badge&labelColor=21262d)
 
-Given a set of paper submissions and available reviewers, each with topic domains/expertise, the tool builds a flow network and computes an optimal assignment that respects minimum reviews per submission and maximum workload per reviewer.
+## Project Description
+
+A tool designed in C++ that automates reviewer assignment for scientific conference submissions using maximum flow (Edmonds-Karp algorithm). Given a set of paper submissions and available reviewers, each with topic domains/expertise, the tool builds a flow network and computes an optimal assignment that respect workload requirements and min reviews per paper.  The project guidelines are located on [`ProjectDescription.pdf`](./ProjectDescription.pdf).
+
+This project was developed by myself (up202405484@up.pt) and Eduarda Magno (up202305236@up.pt) for the Design de Algoritmos (DA) course unit, FEUP, 2025/26.
+
+> This repository is a personal mirror (with full commit history preserved) of the original group submission on the FEUP Repo.
+
+## My Contribution
+
+Since this project was done by a small group, we both had impact in most areas. However, I had impact on the following: 
+- `DataParser` (loading submissions/reviewers/topics from CSV datasets);
+- `OutputWriter` (writing assignments and risk analysis results);
+- `CommandLineInterface` and its interactive/batch flags; 
+- risk analysis feature on top of the base assignment;
+- Unit tests;
+- Doxygen Documentation
+
 
 ## Build
 
@@ -29,14 +51,8 @@ cmake .. && make
 
 ## Documentation
 
-This command generates and update all documentation to docs/html/index.html:
+This command generates and updates all documentation to `docs/html/index.html`:
 
 ```bash
 doxygen Doxyfile
 ```
-
-## Group
-
-Class 13, Group 6
-Eduarda Magno - up202305236@up.pt
-Miguel Rocha - up202405484@up.pt
