@@ -24,7 +24,7 @@ Since this project was done by a small group, we both had impact in most areas. 
 - `OutputWriter` (writing assignments and risk analysis results);
 - `CommandLineInterface` and its interactive/batch flags; 
 - risk analysis feature on top of the base assignment;
-- Unit tests;
+- Testing with the provided datasets;
 - Doxygen Documentation
 
 
